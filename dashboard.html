@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#b76e79">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Dashboard">
+  <title>Daily Dashboard</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf6f3;
+      --bg-warm: #f5eeea;
+      --card-bg: #ffffff;
+      --card-border: rgba(190, 160, 140, 0.12);
+      --card-shadow: 0 2px 20px rgba(160, 120, 100, 0.06);
+      --card-shadow-hover: 0 8px 32px rgba(160, 120, 100, 0.1), 0 0 0 1px rgba(200, 160, 140, 0.1);
+      --rose-gold: #b76e79;
+      --rose-gold-light: #d4a0a7;
+      --rose-gold-soft: rgba(183, 110, 121, 0.12);
+      --rose-gold-glow: rgba(183, 110, 121, 0.06);
+      --text-primary: #3d2e2e;
+      --text-secondary: #8a7070;
+      --text-muted: #b8a0a0;
+      --text-faint: #d0c0c0;
+      --accent-green: #7a9e7e;
+      --accent-green-soft: rgba(122, 158, 126, 0.12);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      color: var(--text-primary);
+      padding: 32px 24px;
+    }
+
+    .dashboard-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.6rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--rose-gold), #c9888f, var(--rose-gold-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
+
+    #date-display {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 400;
+      letter-spacing: 0.3px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 26px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: var(--card-shadow);
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    .card-wide { grid-column: span 2; }
+
+    .card h2 {
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+      color: var(--rose-gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .card h2 .icon {
+      font-size: 1.1rem;
+    }
+
+    /* --- Shared form styles --- */
+    .form-input {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--bg-warm);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--rose-gold-light);
+      box-shadow: 0 0 0 3px var(--rose-gold-glow);
+    }
+    .form-input::placeholder { color: var(--text-faint); }
+
+    .btn {
+      padding: 8px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--bg-warm);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-family: inherit;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .btn:hover {
+      background: var(--rose-gold-soft);
+      border-color: var(--rose-gold-light);
+      color: var(--rose-gold);
+    }
+    .btn-primary {
+      background: var(--rose-gold-soft);
+      border-color: rgba(183, 110, 121, 0.2);
+      color: var(--rose-gold);
+    }
+    .btn-primary:hover {
+      background: rgba(183, 110, 121, 0.18);
+    }
+
+    /* --- Weather --- */
+    #weather-content { min-height: 80px; }
+
+    .weather-setup { display: flex; flex-direction: column; gap: 10px; }
+    .weather-setup label { font-size: 0.85rem; color: var(--text-muted); font-weight: 500; }
+    .weather-setup input { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--card-border); background: var(--bg-warm); color: var(--text-primary); font-size: 0.9rem; font-family: inherit; transition: all 0.2s; }
+    .weather-setup input:focus { outline: none; border-color: var(--rose-gold-light); box-shadow: 0 0 0 3px var(--rose-gold-glow); }
+    .weather-setup button { padding: 10px 18px; border-radius: 10px; border: 1px solid rgba(183,110,121,0.2); background: var(--rose-gold-soft); color: var(--rose-gold); cursor: pointer; font-size: 0.9rem; font-family: inherit; font-weight: 500; transition: all 0.2s; }
+    .weather-setup button:hover { background: rgba(183,110,121,0.18); }
+
+    .weather-display { display: flex; align-items: center; gap: 18px; }
+    .weather-display .temp {
+      font-size: 3.2rem;
+      font-weight: 300;
+      color: var(--text-primary);
+      letter-spacing: -2px;
+    }
+    .weather-display .details { font-size: 0.9rem; line-height: 1.8; color: var(--text-secondary); }
+    .weather-display img { width: 64px; height: 64px; }
+    .weather-location {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .weather-location button {
+      background: none;
+      border: none;
+      color: var(--rose-gold-light);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-family: inherit;
+      transition: color 0.2s;
+    }
+    .weather-location button:hover { color: var(--rose-gold); }
+
+    /* --- Affirmation --- */
+    #affirmation-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      font-style: italic;
+      line-height: 1.7;
+      background: linear-gradient(135deg, var(--rose-gold), #c9888f, var(--rose-gold-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+      padding: 24px 16px;
+    }
+    #refresh-affirmation {
+      display: block;
+      margin: 8px auto 0;
+      background: none;
+      border: 1px solid rgba(183, 110, 121, 0.15);
+      color: var(--rose-gold-light);
+      padding: 6px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-family: inherit;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    #refresh-affirmation:hover { background: var(--rose-gold-glow); color: var(--rose-gold); }
+
+    /* --- Calendar --- */
+    #calendar-content { min-height: 80px; }
+    .cal-event {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(190, 160, 140, 0.08);
+    }
+    .cal-event:last-child { border-bottom: none; }
+    .cal-time {
+      font-size: 0.75rem;
+      color: var(--rose-gold);
+      min-width: 70px;
+      padding-top: 2px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .cal-title { font-size: 0.9rem; color: var(--text-primary); }
+    .cal-empty { color: var(--text-muted); font-size: 0.9rem; text-align: center; padding: 24px 0; }
+
+    #gcal-connect {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+    }
+    #gcal-connect p { color: var(--text-muted); font-size: 0.85rem; text-align: center; }
+    #gcal-connect input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--bg-warm);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    #gcal-connect input:focus { outline: none; border-color: var(--rose-gold-light); box-shadow: 0 0 0 3px var(--rose-gold-glow); }
+    #gcal-connect button {
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: 1px solid rgba(183,110,121,0.2);
+      background: var(--rose-gold-soft);
+      color: var(--rose-gold);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-family: inherit;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    #gcal-connect button:hover { background: rgba(183,110,121,0.18); }
+    .gcal-help { font-size: 0.75rem; color: var(--text-faint); line-height: 1.6; }
+    .gcal-help a { color: var(--rose-gold-light); }
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cal-header button {
+      background: none;
+      border: none;
+      color: var(--rose-gold-light);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-family: inherit;
+    }
+
+    /* --- To Do --- */
+    .todo-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .todo-input-row input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--bg-warm);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .todo-input-row input:focus { outline: none; border-color: var(--rose-gold-light); box-shadow: 0 0 0 3px var(--rose-gold-glow); }
+    .todo-input-row input::placeholder { color: var(--text-faint); }
+    .todo-input-row button {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(183,110,121,0.2);
+      background: var(--rose-gold-soft);
+      color: var(--rose-gold);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-family: inherit;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .todo-input-row button:hover { background: rgba(183,110,121,0.18); }
+
+    .todo-list { list-style: none; }
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 8px;
+      border-radius: 10px;
+      margin-bottom: 2px;
+      transition: background 0.2s;
+    }
+    .todo-item:hover { background: var(--bg-warm); }
+    .todo-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--rose-gold);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .todo-item span {
+      flex: 1;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      transition: all 0.3s;
+    }
+    .todo-item.done span {
+      text-decoration: line-through;
+      color: var(--text-faint);
+    }
+    .todo-item .delete-btn {
+      background: none;
+      border: none;
+      color: var(--text-faint);
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 0 4px;
+      transition: color 0.2s;
+    }
+    .todo-item .delete-btn:hover { color: var(--rose-gold); }
+    .todo-empty { color: var(--text-muted); text-align: center; padding: 20px 0; font-size: 0.85rem; }
+
+    /* --- Pomodoro --- */
+    .pomo-timer {
+      text-align: center;
+      padding: 10px 0;
+    }
+    .pomo-time {
+      font-size: 3.8rem;
+      font-weight: 200;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 4px;
+      margin: 8px 0;
+    }
+    .pomo-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .pomo-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .pomo-buttons button {
+      padding: 10px 24px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--bg-warm);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-family: inherit;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .pomo-buttons button:hover { background: var(--rose-gold-soft); color: var(--rose-gold); }
+    .pomo-buttons button.active {
+      background: var(--accent-green-soft);
+      border-color: rgba(122, 158, 126, 0.25);
+      color: var(--accent-green);
+    }
+    .pomo-modes {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      background: var(--bg-warm);
+      border-radius: 10px;
+      padding: 4px;
+    }
+    .pomo-modes button {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-family: inherit;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .pomo-modes button.active {
+      background: var(--card-bg);
+      color: var(--rose-gold);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .pomo-count {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    /* --- Tarot --- */
+    .tarot-card {
+      text-align: center;
+      padding: 10px 0;
+    }
+    .tarot-card-symbol {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+    .tarot-card-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--rose-gold), var(--rose-gold-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 4px;
+    }
+    .tarot-card-type {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+    .tarot-card-meaning {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      font-style: italic;
+      padding: 0 8px;
+    }
+    .tarot-orientation {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-top: 12px;
+      letter-spacing: 0.5px;
+    }
+    .tarot-upright {
+      background: var(--accent-green-soft);
+      color: var(--accent-green);
+      border: 1px solid rgba(122, 158, 126, 0.2);
+    }
+    .tarot-reversed {
+      background: rgba(183, 110, 121, 0.08);
+      color: var(--rose-gold);
+      border: 1px solid rgba(183, 110, 121, 0.15);
+    }
+    .tarot-reading {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--bg-warm);
+      border-radius: 10px;
+      border-left: 2px solid var(--rose-gold-light);
+      text-align: left;
+    }
+    #tarot-new {
+      display: block;
+      margin: 14px auto 0;
+      background: none;
+      border: 1px solid rgba(183, 110, 121, 0.15);
+      color: var(--rose-gold-light);
+      padding: 6px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-family: inherit;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    #tarot-new:hover { background: var(--rose-gold-glow); color: var(--rose-gold); }
+
+    /* --- Responsive --- */
+    @media (max-width: 1000px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+      .card-wide { grid-column: span 2; }
+    }
+    @media (max-width: 650px) {
+      .grid { grid-template-columns: 1fr; }
+      .card-wide { grid-column: span 1; }
+      body { padding: 16px; }
+      h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-wrapper">
+    <div class="header">
+      <h1>Good Morning</h1>
+      <div id="date-display"></div>
+    </div>
+
+    <div class="grid">
+      <!-- Weather -->
+      <div class="card">
+        <h2><span class="icon">&#9925;</span> Weather</h2>
+        <div id="weather-content"></div>
+      </div>
+
+      <!-- Affirmation -->
+      <div class="card">
+        <h2><span class="icon">&#10024;</span> Affirmation</h2>
+        <div id="affirmation-text"></div>
+        <button id="refresh-affirmation">New affirmation</button>
+      </div>
+
+      <!-- Pomodoro -->
+      <div class="card">
+        <h2><span class="icon">&#9202;</span> Pomodoro</h2>
+        <div class="pomo-timer">
+          <div class="pomo-modes">
+            <button class="active" onclick="setPomoMode('work')">Focus</button>
+            <button onclick="setPomoMode('short')">Short Break</button>
+            <button onclick="setPomoMode('long')">Long Break</button>
+          </div>
+          <div class="pomo-time" id="pomo-time">25:00</div>
+          <div class="pomo-label" id="pomo-label">Focus Time</div>
+          <div class="pomo-buttons">
+            <button id="pomo-start" onclick="togglePomo()">Start</button>
+            <button onclick="resetPomo()">Reset</button>
+          </div>
+          <div class="pomo-count" id="pomo-count"></div>
+        </div>
+      </div>
+
+      <!-- Tarot -->
+      <div class="card">
+        <h2><span class="icon">&#127183;</span> Daily Tarot</h2>
+        <div class="tarot-card" id="tarot-content"></div>
+        <button id="tarot-new">Draw new card</button>
+      </div>
+
+      <!-- Calendar -->
+      <div class="card">
+        <h2 style="display:flex;justify-content:space-between;align-items:center;">
+          <span><span class="icon">&#128197;</span> Calendar</span>
+          <button id="gcal-reset-btn" onclick="resetGCal()" style="background:rgba(183,110,121,0.08);border:1px solid rgba(183,110,121,0.15);color:#b76e79;padding:4px 12px;border-radius:8px;cursor:pointer;font-size:0.7rem;font-family:inherit;text-transform:uppercase;letter-spacing:0.5px;">Reset</button>
+        </h2>
+        <div id="calendar-content"></div>
+      </div>
+
+      <!-- To Do -->
+      <div class="card">
+        <h2><span class="icon">&#9745;</span> To-Do List</h2>
+        <div class="todo-input-row">
+          <input type="text" id="todo-input" placeholder="Add a task..." />
+          <button id="todo-add">Add</button>
+        </div>
+        <ul class="todo-list" id="todo-list"></ul>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ========== DATE & GREETING ==========
+(function() {
+  const now = new Date();
+  const hour = now.getHours();
+  let greeting = 'Good Morning';
+  if (hour >= 12 && hour < 17) greeting = 'Good Afternoon';
+  else if (hour >= 17) greeting = 'Good Evening';
+  document.querySelector('h1').textContent = greeting;
+
+  const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+  document.getElementById('date-display').textContent = now.toLocaleDateString('en-US', opts);
+})();
+
+// ========== WEATHER ==========
+const WEATHER_KEY = 'dashboard_weather';
+
+function loadWeatherConfig() {
+  try { return JSON.parse(localStorage.getItem(WEATHER_KEY)) || null; }
+  catch { return null; }
+}
+
+function saveWeatherConfig(cfg) {
+  localStorage.setItem(WEATHER_KEY, JSON.stringify(cfg));
+}
+
+function showWeatherSetup() {
+  const el = document.getElementById('weather-content');
+  const cfg = loadWeatherConfig();
+  el.innerHTML = `
+    <div class="weather-setup">
+      <label>OpenWeatherMap API Key (<a href="https://openweathermap.org/appid" target="_blank" style="color:#b76e79">get free key</a>)</label>
+      <input type="text" id="weather-api-key" placeholder="Your API key" value="${cfg?.apiKey || ''}" />
+      <label>ZIP / Postal Code</label>
+      <input type="text" id="weather-zip" placeholder="e.g. 90210" value="${cfg?.zip || ''}" />
+      <label>Country Code (2-letter)</label>
+      <input type="text" id="weather-country" placeholder="e.g. US" value="${cfg?.country || 'US'}" maxlength="2" />
+      <button id="weather-save">Save & Load Weather</button>
+    </div>
+  `;
+  document.getElementById('weather-save').addEventListener('click', () => {
+    const apiKey = document.getElementById('weather-api-key').value.trim();
+    const zip = document.getElementById('weather-zip').value.trim();
+    const country = document.getElementById('weather-country').value.trim() || 'US';
+    if (!apiKey || !zip) { alert('Please enter both an API key and ZIP code.'); return; }
+    saveWeatherConfig({ apiKey, zip, country });
+    fetchWeather();
+  });
+}
+
+async function fetchWeather() {
+  const cfg = loadWeatherConfig();
+  if (!cfg || !cfg.apiKey || !cfg.zip) { showWeatherSetup(); return; }
+
+  const el = document.getElementById('weather-content');
+  el.innerHTML = '<div style="color:#b8a0a0">Loading weather...</div>';
+
+  try {
+    const url = `https://api.openweathermap.org/data/2.5/weather?zip=${encodeURIComponent(cfg.zip)},${encodeURIComponent(cfg.country)}&appid=${encodeURIComponent(cfg.apiKey)}&units=imperial`;
+    const res = await fetch(url);
+    if (!res.ok) {
+      if (res.status === 401) { el.innerHTML = '<div style="color:#b76e79">Invalid API key. Check your key and try again.</div>'; return; }
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    const icon = data.weather[0].icon;
+    const desc = data.weather[0].description;
+    el.innerHTML = `
+      <div class="weather-display">
+        <img src="https://openweathermap.org/img/wn/${icon}@2x.png" alt="${desc}" />
+        <div class="temp">${Math.round(data.main.temp)}&deg;F</div>
+        <div class="details">
+          ${desc.charAt(0).toUpperCase() + desc.slice(1)}<br/>
+          Feels like ${Math.round(data.main.feels_like)}&deg;F<br/>
+          Humidity: ${data.main.humidity}%<br/>
+          Wind: ${Math.round(data.wind.speed)} mph
+        </div>
+      </div>
+      <div class="weather-location">
+        <span>${data.name} (${cfg.zip})</span>
+        <button onclick="showWeatherSetup()">Change location</button>
+      </div>
+    `;
+  } catch (err) {
+    el.innerHTML = `<div style="color:#b76e79">Could not load weather: ${err.message}</div>`;
+  }
+}
+
+fetchWeather();
+
+// ========== AFFIRMATIONS ==========
+const affirmations = [
+  "I am capable of amazing things.",
+  "I am worthy of love and respect.",
+  "I am enough, just as I am.",
+  "I am strong, resilient, and brave.",
+  "I am in charge of my own happiness.",
+  "I am growing and evolving every day.",
+  "I am deserving of peace and joy.",
+  "I am confident in my abilities.",
+  "I am surrounded by abundance.",
+  "I am grateful for this new day.",
+  "I am creating the life I want.",
+  "I am letting go of what no longer serves me.",
+  "I am open to new possibilities.",
+  "I am exactly where I need to be.",
+  "I am proud of how far I have come.",
+  "I am worthy of success and fulfillment.",
+  "I am at peace with my past.",
+  "I am choosing positivity and kindness.",
+  "I am making a difference in the world.",
+  "I am becoming the best version of myself."
+];
+
+function showAffirmation() {
+  // Use a seed from the date so the same one shows all day, unless refreshed
+  const idx = Math.floor(Math.random() * affirmations.length);
+  document.getElementById('affirmation-text').textContent = `"${affirmations[idx]}"`;
+}
+
+showAffirmation();
+document.getElementById('refresh-affirmation').addEventListener('click', showAffirmation);
+
+// ========== DAILY TAROT ==========
+const tarotDeck = [
+  // Major Arcana
+  {name:"The Fool",symbol:"\u{1F0A0}",type:"Major Arcana",upright:"New beginnings, innocence, spontaneity, free spirit",reversed:"Recklessness, risk-taking, holding back, restlessness"},
+  {name:"The Magician",symbol:"\u2728",type:"Major Arcana",upright:"Willpower, manifestation, resourcefulness, skill",reversed:"Manipulation, untapped talents, poor planning"},
+  {name:"The High Priestess",symbol:"\u{1F319}",type:"Major Arcana",upright:"Intuition, mystery, inner knowledge, the subconscious",reversed:"Secrets, withdrawal, silence, repressed feelings"},
+  {name:"The Empress",symbol:"\u{1F33F}",type:"Major Arcana",upright:"Abundance, nurturing, fertility, nature, beauty",reversed:"Dependence, smothering, creative block"},
+  {name:"The Emperor",symbol:"\u{1F451}",type:"Major Arcana",upright:"Authority, structure, stability, leadership",reversed:"Rigidity, stubbornness, lack of discipline"},
+  {name:"The Hierophant",symbol:"\u{1F54E}",type:"Major Arcana",upright:"Tradition, conformity, spiritual wisdom, mentorship",reversed:"Rebellion, subversiveness, challenging the status quo"},
+  {name:"The Lovers",symbol:"\u2764\uFE0F",type:"Major Arcana",upright:"Love, harmony, partnerships, choices, alignment",reversed:"Disharmony, imbalance, misalignment of values"},
+  {name:"The Chariot",symbol:"\u{1F3C6}",type:"Major Arcana",upright:"Determination, willpower, triumph, control",reversed:"Lack of direction, aggression, powerlessness"},
+  {name:"Strength",symbol:"\u{1F981}",type:"Major Arcana",upright:"Inner strength, courage, patience, compassion",reversed:"Self-doubt, weakness, insecurity, raw emotion"},
+  {name:"The Hermit",symbol:"\u{1F56F}\uFE0F",type:"Major Arcana",upright:"Soul searching, introspection, solitude, inner guidance",reversed:"Isolation, loneliness, withdrawal, lost your way"},
+  {name:"Wheel of Fortune",symbol:"\u2638\uFE0F",type:"Major Arcana",upright:"Change, cycles, destiny, turning point, luck",reversed:"Bad luck, resistance to change, breaking cycles"},
+  {name:"Justice",symbol:"\u2696\uFE0F",type:"Major Arcana",upright:"Fairness, truth, law, cause and effect, clarity",reversed:"Dishonesty, unfairness, lack of accountability"},
+  {name:"The Hanged Man",symbol:"\u{1F343}",type:"Major Arcana",upright:"Surrender, letting go, new perspective, pause",reversed:"Stalling, resistance, indecision, delays"},
+  {name:"Death",symbol:"\u{1F3F5}\uFE0F",type:"Major Arcana",upright:"Endings, transformation, transition, letting go",reversed:"Resistance to change, fear of beginnings, stagnation"},
+  {name:"Temperance",symbol:"\u{1F54A}\uFE0F",type:"Major Arcana",upright:"Balance, patience, moderation, harmony, purpose",reversed:"Imbalance, excess, lack of patience, misalignment"},
+  {name:"The Devil",symbol:"\u{1F525}",type:"Major Arcana",upright:"Shadow self, attachment, restriction, breaking free",reversed:"Release, reclaiming power, detachment, freedom"},
+  {name:"The Tower",symbol:"\u26A1",type:"Major Arcana",upright:"Sudden change, upheaval, revelation, awakening",reversed:"Avoidance, fear of change, delayed disaster"},
+  {name:"The Star",symbol:"\u2B50",type:"Major Arcana",upright:"Hope, renewal, serenity, inspiration, faith",reversed:"Discouragement, insecurity, lack of faith, despair"},
+  {name:"The Moon",symbol:"\u{1F315}",type:"Major Arcana",upright:"Illusion, intuition, uncertainty, the subconscious",reversed:"Clarity, understanding, release of fear"},
+  {name:"The Sun",symbol:"\u2600\uFE0F",type:"Major Arcana",upright:"Joy, success, vitality, warmth, positivity",reversed:"Temporary sadness, overly optimistic, lack of clarity"},
+  {name:"Judgement",symbol:"\u{1F514}",type:"Major Arcana",upright:"Reflection, reckoning, inner calling, rebirth",reversed:"Self-doubt, refusal of self-examination, ignoring the call"},
+  {name:"The World",symbol:"\u{1F30D}",type:"Major Arcana",upright:"Completion, accomplishment, fulfillment, wholeness",reversed:"Incompletion, shortcuts, delays, emptiness"},
+  // Wands
+  {name:"Ace of Wands",symbol:"\u{1F525}",type:"Wands",upright:"Inspiration, new opportunity, creative spark, growth",reversed:"Delays, lack of motivation, hesitation"},
+  {name:"Two of Wands",symbol:"\u{1F525}",type:"Wands",upright:"Planning, decisions, discovery, future vision",reversed:"Fear of the unknown, lack of planning, indecision"},
+  {name:"Three of Wands",symbol:"\u{1F525}",type:"Wands",upright:"Expansion, foresight, progress, looking ahead",reversed:"Setbacks, delays, frustration, obstacles"},
+  {name:"Four of Wands",symbol:"\u{1F525}",type:"Wands",upright:"Celebration, harmony, homecoming, community",reversed:"Conflict, instability, lack of support, transition"},
+  {name:"Five of Wands",symbol:"\u{1F525}",type:"Wands",upright:"Competition, conflict, tension, diversity of opinion",reversed:"Avoidance of conflict, compromise, resolution"},
+  {name:"Six of Wands",symbol:"\u{1F525}",type:"Wands",upright:"Victory, recognition, success, public reward",reversed:"Ego, fall from grace, lack of recognition"},
+  {name:"Seven of Wands",symbol:"\u{1F525}",type:"Wands",upright:"Perseverance, courage, standing your ground",reversed:"Overwhelm, giving up, feeling attacked"},
+  {name:"Eight of Wands",symbol:"\u{1F525}",type:"Wands",upright:"Speed, momentum, swift action, movement",reversed:"Delays, frustration, holding off, scattered energy"},
+  {name:"Nine of Wands",symbol:"\u{1F525}",type:"Wands",upright:"Resilience, persistence, courage, boundaries",reversed:"Exhaustion, giving up, overwhelm, paranoia"},
+  {name:"Ten of Wands",symbol:"\u{1F525}",type:"Wands",upright:"Burden, responsibility, hard work, stress",reversed:"Letting go, delegating, releasing pressure"},
+  {name:"Page of Wands",symbol:"\u{1F525}",type:"Wands",upright:"Enthusiasm, exploration, discovery, free spirit",reversed:"Setbacks, lack of direction, immaturity"},
+  {name:"Knight of Wands",symbol:"\u{1F525}",type:"Wands",upright:"Energy, passion, adventure, impulsiveness",reversed:"Haste, scattered energy, frustration, delays"},
+  {name:"Queen of Wands",symbol:"\u{1F525}",type:"Wands",upright:"Confidence, determination, warmth, vibrancy",reversed:"Jealousy, selfishness, insecurity, temperamental"},
+  {name:"King of Wands",symbol:"\u{1F525}",type:"Wands",upright:"Leadership, vision, big picture, entrepreneurship",reversed:"Impulsiveness, ruthlessness, high expectations"},
+  // Cups
+  {name:"Ace of Cups",symbol:"\u{1F4A7}",type:"Cups",upright:"New love, compassion, creativity, emotional fulfillment",reversed:"Emotional loss, blocked creativity, emptiness"},
+  {name:"Two of Cups",symbol:"\u{1F4A7}",type:"Cups",upright:"Partnership, unity, mutual attraction, connection",reversed:"Imbalance, broken communication, tension"},
+  {name:"Three of Cups",symbol:"\u{1F4A7}",type:"Cups",upright:"Celebration, friendship, community, joy",reversed:"Overindulgence, gossip, isolation"},
+  {name:"Four of Cups",symbol:"\u{1F4A7}",type:"Cups",upright:"Meditation, contemplation, apathy, reevaluation",reversed:"Awareness, acceptance, new perspective, motivation"},
+  {name:"Five of Cups",symbol:"\u{1F4A7}",type:"Cups",upright:"Loss, grief, regret, disappointment, pessimism",reversed:"Acceptance, moving on, finding peace, recovery"},
+  {name:"Six of Cups",symbol:"\u{1F4A7}",type:"Cups",upright:"Nostalgia, memories, reunion, childhood joy",reversed:"Living in the past, unrealistic, stuck"},
+  {name:"Seven of Cups",symbol:"\u{1F4A7}",type:"Cups",upright:"Choices, fantasy, imagination, wishful thinking",reversed:"Clarity, focus, alignment, making a decision"},
+  {name:"Eight of Cups",symbol:"\u{1F4A7}",type:"Cups",upright:"Walking away, seeking truth, letting go, moving on",reversed:"Fear of change, stagnation, avoidance"},
+  {name:"Nine of Cups",symbol:"\u{1F4A7}",type:"Cups",upright:"Wishes fulfilled, contentment, satisfaction, gratitude",reversed:"Dissatisfaction, greed, materialism, unfulfillment"},
+  {name:"Ten of Cups",symbol:"\u{1F4A7}",type:"Cups",upright:"Harmony, family, happiness, alignment, fulfillment",reversed:"Disconnection, misalignment, broken home"},
+  {name:"Page of Cups",symbol:"\u{1F4A7}",type:"Cups",upright:"Creative opportunity, intuition, curiosity, possibility",reversed:"Emotional immaturity, insecurity, creative block"},
+  {name:"Knight of Cups",symbol:"\u{1F4A7}",type:"Cups",upright:"Romance, charm, imagination, following the heart",reversed:"Moodiness, unrealistic expectations, jealousy"},
+  {name:"Queen of Cups",symbol:"\u{1F4A7}",type:"Cups",upright:"Compassion, calm, emotional security, intuition",reversed:"Insecurity, codependency, martyrdom"},
+  {name:"King of Cups",symbol:"\u{1F4A7}",type:"Cups",upright:"Emotional balance, diplomacy, wisdom, calm",reversed:"Emotional manipulation, volatility, moodiness"},
+  // Swords
+  {name:"Ace of Swords",symbol:"\u2694\uFE0F",type:"Swords",upright:"Clarity, breakthrough, truth, new idea, mental force",reversed:"Confusion, chaos, lack of clarity, brutality"},
+  {name:"Two of Swords",symbol:"\u2694\uFE0F",type:"Swords",upright:"Indecision, stalemate, difficult choices, blocked emotions",reversed:"Information overload, lesser of two evils, indecision"},
+  {name:"Three of Swords",symbol:"\u2694\uFE0F",type:"Swords",upright:"Heartbreak, grief, sorrow, emotional pain",reversed:"Recovery, forgiveness, releasing pain, optimism"},
+  {name:"Four of Swords",symbol:"\u2694\uFE0F",type:"Swords",upright:"Rest, restoration, contemplation, recuperation",reversed:"Burnout, restlessness, stagnation, lack of progress"},
+  {name:"Five of Swords",symbol:"\u2694\uFE0F",type:"Swords",upright:"Conflict, tension, winning at all costs, defeat",reversed:"Reconciliation, making amends, moving on"},
+  {name:"Six of Swords",symbol:"\u2694\uFE0F",type:"Swords",upright:"Transition, moving on, leaving behind, healing",reversed:"Resistance, unfinished business, unable to move on"},
+  {name:"Seven of Swords",symbol:"\u2694\uFE0F",type:"Swords",upright:"Strategy, deception, resourcefulness, cunning",reversed:"Coming clean, confession, conscience, rethinking"},
+  {name:"Eight of Swords",symbol:"\u2694\uFE0F",type:"Swords",upright:"Restriction, imprisonment, self-limiting beliefs, trapped",reversed:"Freedom, release, new perspective, empowerment"},
+  {name:"Nine of Swords",symbol:"\u2694\uFE0F",type:"Swords",upright:"Anxiety, worry, fear, nightmares, despair",reversed:"Recovery, learning to cope, releasing worry, hope"},
+  {name:"Ten of Swords",symbol:"\u2694\uFE0F",type:"Swords",upright:"Endings, rock bottom, crisis, betrayal, loss",reversed:"Recovery, regeneration, rising up, resilience"},
+  {name:"Page of Swords",symbol:"\u2694\uFE0F",type:"Swords",upright:"Curiosity, mental energy, new ideas, thirst for knowledge",reversed:"Deception, manipulation, all talk, scattered mind"},
+  {name:"Knight of Swords",symbol:"\u2694\uFE0F",type:"Swords",upright:"Ambition, action, drive, determination, fast thinking",reversed:"Recklessness, impatience, impulsiveness, burnout"},
+  {name:"Queen of Swords",symbol:"\u2694\uFE0F",type:"Swords",upright:"Independent, clear boundaries, honest, direct communication",reversed:"Coldness, cruelty, bitterness, overly critical"},
+  {name:"King of Swords",symbol:"\u2694\uFE0F",type:"Swords",upright:"Intellectual power, authority, truth, clear thinking",reversed:"Manipulation, tyranny, abuse of power, quiet control"},
+  // Pentacles
+  {name:"Ace of Pentacles",symbol:"\u{1FA99}",type:"Pentacles",upright:"New financial opportunity, prosperity, abundance, security",reversed:"Lost opportunity, scarcity, instability, missed chance"},
+  {name:"Two of Pentacles",symbol:"\u{1FA99}",type:"Pentacles",upright:"Balance, adaptability, juggling priorities, flexibility",reversed:"Overwhelm, disorganization, imbalance, overcommitted"},
+  {name:"Three of Pentacles",symbol:"\u{1FA99}",type:"Pentacles",upright:"Teamwork, collaboration, skill, learning, craftsmanship",reversed:"Lack of teamwork, disorganization, conflict at work"},
+  {name:"Four of Pentacles",symbol:"\u{1FA99}",type:"Pentacles",upright:"Security, stability, control, saving, conservatism",reversed:"Greed, materialism, possessiveness, insecurity"},
+  {name:"Five of Pentacles",symbol:"\u{1FA99}",type:"Pentacles",upright:"Hardship, loss, isolation, worry, financial difficulty",reversed:"Recovery, improvement, spiritual growth, turning a corner"},
+  {name:"Six of Pentacles",symbol:"\u{1FA99}",type:"Pentacles",upright:"Generosity, charity, giving, sharing, prosperity",reversed:"Strings attached, one-sided charity, debt, selfishness"},
+  {name:"Seven of Pentacles",symbol:"\u{1FA99}",type:"Pentacles",upright:"Patience, investment, long-term results, perseverance",reversed:"Impatience, lack of reward, wasted effort, shortcuts"},
+  {name:"Eight of Pentacles",symbol:"\u{1FA99}",type:"Pentacles",upright:"Dedication, skill development, hard work, mastery",reversed:"Perfectionism, lack of motivation, misdirected energy"},
+  {name:"Nine of Pentacles",symbol:"\u{1FA99}",type:"Pentacles",upright:"Abundance, luxury, self-sufficiency, independence",reversed:"Overinvestment in work, superficiality, reckless spending"},
+  {name:"Ten of Pentacles",symbol:"\u{1FA99}",type:"Pentacles",upright:"Wealth, legacy, family, inheritance, long-term success",reversed:"Financial failure, family disputes, loss, fleeting success"},
+  {name:"Page of Pentacles",symbol:"\u{1FA99}",type:"Pentacles",upright:"Ambition, new venture, desire to learn, opportunity",reversed:"Lack of progress, procrastination, unfocused, missed opportunity"},
+  {name:"Knight of Pentacles",symbol:"\u{1FA99}",type:"Pentacles",upright:"Efficiency, routine, hard work, responsibility, patience",reversed:"Stubbornness, laziness, boredom, perfectionism"},
+  {name:"Queen of Pentacles",symbol:"\u{1FA99}",type:"Pentacles",upright:"Nurturing, practical, providing, financial security, warmth",reversed:"Self-centeredness, jealousy, smothering, neglect"},
+  {name:"King of Pentacles",symbol:"\u{1FA99}",type:"Pentacles",upright:"Abundance, security, leadership, discipline, prosperity",reversed:"Greed, materialism, stubbornness, indulgence"},
+];
+
+const tarotReadings = {
+  "The Fool": {upright:"Today invites you to take a leap of faith. Trust in the journey ahead and embrace the unknown with an open heart. Something fresh is calling you — say yes.",reversed:"You may be hesitating at the edge of something new. Check if fear is holding you back, or if caution is genuinely warranted today."},
+  "The Magician": {upright:"You have everything you need to make things happen today. Channel your focus, use your skills, and watch your intentions take shape.",reversed:"You might feel like your talents are going to waste. Realign your energy — stop overthinking and start doing."},
+  "The High Priestess": {upright:"Listen to your inner voice today. The answers you seek are already within you. Be still, trust your gut, and let intuition guide you.",reversed:"Something feels hidden or unclear. Don't force answers — instead, give yourself permission to sit with the mystery for now."},
+  "The Empress": {upright:"Today is a day to nurture — yourself, your ideas, your relationships. Abundance flows when you lead with care and creativity.",reversed:"You may be pouring from an empty cup. Pause and replenish before giving more of yourself away."},
+  "The Emperor": {upright:"Structure and discipline will serve you well today. Take charge, set boundaries, and lead with confidence.",reversed:"Rigidity could be your obstacle today. Ask yourself where you might need to loosen your grip and allow flexibility."},
+  "The Hierophant": {upright:"Seek wisdom from trusted sources today. There is value in tradition, learning from those who came before, or honoring a process.",reversed:"Today you may feel called to question the rules. Trust yourself to find your own path, even if it goes against the grain."},
+  "The Lovers": {upright:"Alignment is the theme of the day. Make choices that reflect your true values, and nurture the connections that matter most.",reversed:"A relationship or decision may feel out of balance. Take time to reflect on what truly matters before moving forward."},
+  "The Chariot": {upright:"Stay focused and determined today. You have the willpower to push through obstacles — keep your eyes on the goal and charge forward.",reversed:"You may feel pulled in different directions. Before pushing harder, make sure you know exactly where you want to go."},
+  "Strength": {upright:"Quiet courage is your superpower today. Lead with patience and compassion — true strength is gentle and steady.",reversed:"Self-doubt may creep in today. Remember that vulnerability is not weakness. Be kind to yourself as you move through challenges."},
+  "The Hermit": {upright:"Take some time for solitude and reflection today. Step away from the noise — your inner wisdom has something important to tell you.",reversed:"Isolation may be feeling heavy. Consider reaching out to someone you trust. You don't have to figure everything out alone."},
+  "Wheel of Fortune": {upright:"Change is in the air today. Go with the flow and trust that the wheel is turning in your favor. Opportunity may arrive unexpectedly.",reversed:"Things may feel stuck or like they're moving backward. Remember, this is temporary — every low point is followed by a rise."},
+  "Justice": {upright:"Truth and fairness guide your day. Make decisions based on honesty and integrity, and trust that the right outcome will follow.",reversed:"Something may feel unfair today. Rather than reacting, look for the lesson and focus on what you can control."},
+  "The Hanged Man": {upright:"Pause and see things from a new angle today. Surrendering control might be exactly what brings the breakthrough you need.",reversed:"You may be resisting a necessary pause. Stop pushing against the current — sometimes progress comes from letting go."},
+  "Death": {upright:"Something is ending to make room for something better. Embrace the transformation today — release what no longer serves you with grace.",reversed:"You may be clinging to something that's ready to be released. Change can be scary, but holding on is harder than letting go."},
+  "Temperance": {upright:"Balance and moderation are key today. Blend patience with action, and find harmony between opposing forces in your life.",reversed:"You may be overdoing it in one area of life while neglecting another. Step back and find your center again."},
+  "The Devil": {upright:"Today is about recognizing what holds you back. Name your patterns, face your shadows, and remember — you have the power to break free.",reversed:"You're ready to release something that's been weighing you down. Today marks a turning point toward freedom."},
+  "The Tower": {upright:"Expect the unexpected today. While sudden changes can feel unsettling, they often clear the path for something more authentic.",reversed:"You may be sensing a storm on the horizon but avoiding it. Face what needs to change before it changes for you."},
+  "The Star": {upright:"Hope and inspiration shine brightly today. After a difficult time, healing is underway. Trust that you are exactly where you need to be.",reversed:"You may be struggling to find hope. Even in the darkest moments, remember — the stars are always there, even behind the clouds."},
+  "The Moon": {upright:"Not everything is as it seems today. Navigate uncertainty with your intuition, and don't be afraid to explore what lies beneath the surface.",reversed:"Confusion is beginning to clear. Trust the clarity that's emerging and let go of the fears that clouded your vision."},
+  "The Sun": {upright:"Today radiates warmth, joy, and success. Let your authentic self shine brightly. Good things are flowing your way — soak them in.",reversed:"You may be dimming your own light. Don't let minor setbacks overshadow the good that surrounds you. Choose joy."},
+  "Judgement": {upright:"Today calls for honest self-reflection. Answer your inner calling, make peace with the past, and step boldly into your next chapter.",reversed:"You may be avoiding a necessary reckoning. Listen to the voice within — it's guiding you toward growth, not punishment."},
+  "The World": {upright:"A cycle is completing today. Celebrate how far you've come and prepare for the exciting new chapter that's about to begin.",reversed:"You're close to finishing something important but may feel stuck at the last hurdle. Keep going — completion is within reach."},
+  "Ace of Wands": {upright:"A spark of inspiration is igniting today. Follow that creative impulse — it could lead to something amazing.",reversed:"You may be waiting for the perfect moment to start. Don't let hesitation cool your fire — begin now, even imperfectly."},
+  "Two of Wands": {upright:"You're standing at a crossroads with the world at your feet. Make bold plans today and trust your vision for the future.",reversed:"Indecision may be holding you back. You don't need all the answers — just take the first step."},
+  "Three of Wands": {upright:"Your efforts are beginning to pay off. Look ahead with optimism — expansion and progress are on the horizon.",reversed:"Things may not be moving as fast as you'd like. Stay patient and adjust your strategy if needed."},
+  "Four of Wands": {upright:"Celebrate today! Whether big or small, take time to honor your wins and enjoy the company of people who matter.",reversed:"You may be craving stability or belonging. Focus on building the foundation that will support your joy."},
+  "Five of Wands": {upright:"Healthy competition or debate may arise today. Use it as fuel to sharpen your ideas and strengthen your position.",reversed:"Tension is easing. Choose collaboration over conflict today — more can be achieved together."},
+  "Six of Wands": {upright:"Victory and recognition are yours today. Own your accomplishments proudly — you've earned this moment.",reversed:"You may feel overlooked despite your efforts. Keep going — your value doesn't depend on external validation."},
+  "Seven of Wands": {upright:"Stand firm in your convictions today. Others may challenge you, but you have what it takes to hold your ground.",reversed:"You may be feeling overwhelmed by pressure. It's okay to step back and regroup before re-engaging."},
+  "Eight of Wands": {upright:"Things are moving fast today. Ride the momentum — swift action and quick decisions will serve you well.",reversed:"Delays or miscommunications may slow your progress. Use the pause to double-check details before moving forward."},
+  "Nine of Wands": {upright:"You're almost there. Even if you're tired, dig deep and push through — the finish line is closer than you think.",reversed:"Burnout may be catching up with you. It's okay to rest. Protecting your energy is not giving up."},
+  "Ten of Wands": {upright:"You're carrying a heavy load today. Consider what you can delegate or let go of — you don't have to do it all alone.",reversed:"Relief is coming. Start putting down the burdens that aren't yours to carry."},
+  "Page of Wands": {upright:"Curiosity and enthusiasm light your path today. Explore new ideas with a beginner's mind and let your passion lead.",reversed:"You may feel scattered or unsure which direction to go. Focus on one thing that excites you most."},
+  "Knight of Wands": {upright:"Adventure calls today. Act boldly and passionately, but make sure your energy is directed, not scattered.",reversed:"Impulsiveness could trip you up today. Pause before charging ahead — make sure your plan is solid."},
+  "Queen of Wands": {upright:"Radiate confidence and warmth today. Your magnetic energy inspires others — lead with grace and determination.",reversed:"You may be doubting your own fire. Remember who you are and what you're capable of."},
+  "King of Wands": {upright:"Take charge with vision and purpose today. Your leadership inspires action — think big and lead boldly.",reversed:"Be careful not to push your agenda too hard today. True leadership includes listening."},
+  "Ace of Cups": {upright:"Your heart is open to new emotional experiences today. Love, compassion, or a creative breakthrough may arrive.",reversed:"You may feel emotionally blocked. Allow yourself to feel without judgment — healing begins with honesty."},
+  "Two of Cups": {upright:"Connection and partnership are highlighted today. Strengthen a meaningful bond or be open to a new one forming.",reversed:"A relationship may need attention. Honest communication can restore balance."},
+  "Three of Cups": {upright:"Joy and friendship fill your day. Celebrate with the people who lift you up — community is your strength today.",reversed:"Social energy may feel draining. It's okay to choose quality over quantity in your connections today."},
+  "Four of Cups": {upright:"You may feel restless or uninspired today. Look around — an opportunity may be right in front of you, waiting to be noticed.",reversed:"You're waking up to new possibilities. Open your eyes and your heart to what's being offered."},
+  "Five of Cups": {upright:"Sadness or disappointment may color your day. Honor your feelings, but also notice what remains standing — not all is lost.",reversed:"Healing is underway. You're beginning to see past the loss and toward what's still possible."},
+  "Six of Cups": {upright:"Nostalgia and sweet memories warm your heart today. Reconnect with your roots or someone from your past.",reversed:"Don't let the past hold you hostage. Cherish the memories, but keep your eyes forward."},
+  "Seven of Cups": {upright:"Dreams and possibilities swirl around you today. Enjoy the imagination, but choose one path to commit to.",reversed:"The fog is lifting. You're gaining clarity about what you truly want — act on it."},
+  "Eight of Cups": {upright:"It may be time to walk away from something that no longer fulfills you. Trust that better things await on the other side.",reversed:"You may be staying in a situation out of fear. Ask yourself what you're really holding onto."},
+  "Nine of Cups": {upright:"Wishes are coming true today. Savor this moment of contentment — you've created this joy through your own efforts.",reversed:"Something may feel missing despite outward success. Look inward to find what truly satisfies your soul."},
+  "Ten of Cups": {upright:"Emotional fulfillment and harmony surround you today. Appreciate the love and connection in your life.",reversed:"Family or relationship tension may surface. Address it with love and patience — harmony can be restored."},
+  "Page of Cups": {upright:"A sweet surprise or creative spark may brighten your day. Stay open and playful — magic often arrives in unexpected ways.",reversed:"Don't dismiss your emotions as silly or immature. Your sensitivity is a gift, not a weakness."},
+  "Knight of Cups": {upright:"Follow your heart today. Romance, creativity, or a meaningful gesture could make this day special.",reversed:"Be careful not to let emotions override logic today. Balance your heart with a dose of reality."},
+  "Queen of Cups": {upright:"Lead with empathy and emotional intelligence today. Your calm presence is exactly what others need.",reversed:"You may be absorbing others' emotions. Set boundaries to protect your own peace."},
+  "King of Cups": {upright:"Emotional mastery serves you well today. Stay calm, balanced, and compassionate in all your interactions.",reversed:"Suppressed emotions may be bubbling up. Find a healthy outlet before they overflow."},
+  "Ace of Swords": {upright:"Mental clarity cuts through confusion today. A breakthrough idea or moment of truth is within reach — seize it.",reversed:"Your thoughts may be foggy today. Don't force clarity — sometimes the mind needs rest before the answer appears."},
+  "Two of Swords": {upright:"A difficult decision weighs on you today. Remove the blindfold and look at the facts — your answer is there.",reversed:"Information overload may be paralyzing you. Trust your instinct to break the tie."},
+  "Three of Swords": {upright:"Emotional pain may surface today. Let yourself feel it fully — acknowledging the hurt is the first step to healing.",reversed:"The worst is behind you. Forgiveness and recovery are actively unfolding — keep moving forward."},
+  "Four of Swords": {upright:"Rest is not laziness — it's necessary. Take a mental break today and allow your mind to recharge.",reversed:"You may have been resting too long or avoiding action. Gently push yourself to re-engage with the world."},
+  "Five of Swords": {upright:"Not every battle is worth fighting today. Choose your conflicts wisely and ask yourself what winning really costs.",reversed:"It's time to make peace. Let go of grudges and choose reconciliation over resentment."},
+  "Six of Swords": {upright:"You're moving toward calmer waters today. The transition may be bittersweet, but relief and healing lie ahead.",reversed:"You may be resisting a necessary change. The shore behind you is fading — face forward and keep moving."},
+  "Seven of Swords": {upright:"Be strategic today, but stay honest. Cleverness serves you best when paired with integrity.",reversed:"A truth is ready to come to light. Whether it's yours to tell or hear, face it with courage."},
+  "Eight of Swords": {upright:"You may feel trapped, but the restrictions are largely in your mind. Challenge your limiting beliefs — freedom is closer than you think.",reversed:"You're beginning to see through the illusions that held you back. Step forward — you are freer than you realize."},
+  "Nine of Swords": {upright:"Anxiety may keep you up tonight. Remember that your worries feel bigger in the dark. Talk to someone or write them down to release their grip.",reversed:"The worry is fading. Daylight is breaking on a situation that felt hopeless — you're going to be okay."},
+  "Ten of Swords": {upright:"Something has come to a definitive end. While it hurts, this is rock bottom — the only way from here is up.",reversed:"You're rising from a difficult ending. The worst is over, and renewal is beginning. Trust your resilience."},
+  "Page of Swords": {upright:"Your mind is sharp and curious today. Ask questions, dig deeper, and don't be afraid to challenge assumptions.",reversed:"Be careful with your words today. Sharp tongues can wound — communicate with intention and kindness."},
+  "Knight of Swords": {upright:"Charge ahead with clarity and purpose today. Your determination can move mountains — just make sure you're aimed at the right one.",reversed:"Slow down before you rush into something you'll regret. Speed without direction is just chaos."},
+  "Queen of Swords": {upright:"Speak your truth clearly and directly today. Your honest perspective is needed — don't water it down.",reversed:"Directness may come across as coldness today. Lead with honesty, but wrap it in compassion."},
+  "King of Swords": {upright:"Clear, logical thinking guides your decisions today. Trust your intellect and communicate with authority and fairness.",reversed:"Be careful not to use logic as a weapon. The mind is powerful — wield it with wisdom, not control."},
+  "Ace of Pentacles": {upright:"A new opportunity for abundance is presenting itself. Plant the seed today — with care, it will grow into something substantial.",reversed:"An opportunity may slip by if you're not paying attention. Stay grounded and keep your eyes open."},
+  "Two of Pentacles": {upright:"You're juggling multiple priorities today. Stay flexible and find your rhythm — balance is an active practice, not a destination.",reversed:"The juggling act may be unsustainable. Consider dropping one ball intentionally before they all fall."},
+  "Three of Pentacles": {upright:"Collaboration elevates your work today. Share your skills, seek feedback, and build something meaningful together.",reversed:"Teamwork may be frustrating today. Clarify roles and expectations before friction grows."},
+  "Four of Pentacles": {upright:"Financial caution serves you today. Save, protect, and be mindful of your resources — stability is built one careful choice at a time.",reversed:"You may be holding on too tightly to money or control. Generosity and trust can open unexpected doors."},
+  "Five of Pentacles": {upright:"Times may feel tough, but help is available if you look for it. You are not alone in your struggles — reach out.",reversed:"Recovery from a difficult period is underway. Things are slowly improving — keep the faith."},
+  "Six of Pentacles": {upright:"Generosity flows both ways today. Give where you can, and be open to receiving help when it's offered.",reversed:"Check the balance of give and take in your relationships. Ensure generosity doesn't come with hidden strings."},
+  "Seven of Pentacles": {upright:"Your patience is being tested, but growth is happening beneath the surface. Trust the process and keep tending your garden.",reversed:"You may feel frustrated by slow progress. Reevaluate your strategy — are you investing your energy in the right place?"},
+  "Eight of Pentacles": {upright:"Dedication and focused effort will pay off today. Pour yourself into your craft — mastery is built one careful step at a time.",reversed:"You may be going through the motions without passion. Reconnect with why you started."},
+  "Nine of Pentacles": {upright:"Enjoy the fruits of your hard work today. You've built something beautiful through discipline and independence — savor it.",reversed:"Don't measure your worth by material success alone. True abundance includes peace, health, and connection."},
+  "Ten of Pentacles": {upright:"Legacy and long-term security are on your mind today. Think about what you're building for the future — it matters.",reversed:"Family or financial matters may cause stress. Address them with a long-term perspective, not a quick fix."},
+  "Page of Pentacles": {upright:"A new learning opportunity or venture catches your eye today. Approach it with dedication and curiosity — this could grow into something big.",reversed:"Don't let procrastination steal your momentum. Start small, but start today."},
+  "Knight of Pentacles": {upright:"Steady, reliable effort is your strength today. Keep showing up consistently — slow and steady truly wins this race.",reversed:"Routine may feel suffocating. Find small ways to inject freshness into your day without abandoning your commitments."},
+  "Queen of Pentacles": {upright:"Nurture your practical side today. Create comfort, care for others, and tend to the details that make life feel abundant.",reversed:"You may be neglecting your own needs while caring for everyone else. Fill your own cup first."},
+  "King of Pentacles": {upright:"Lead with stability and generosity today. Your disciplined approach creates security for yourself and those around you.",reversed:"Don't let the pursuit of success come at the cost of what truly matters. Wealth means nothing without well-being."},
+};
+
+function getDailyTarot() {
+  // Seed based on today's date so it stays consistent all day
+  const today = new Date();
+  const seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+  const cardIdx = seed % tarotDeck.length;
+  const isReversed = (seed * 7) % 3 === 0; // ~33% chance reversed
+  return { card: tarotDeck[cardIdx], reversed: isReversed };
+}
+
+function showTarot(random) {
+  let card, reversed;
+  if (random) {
+    card = tarotDeck[Math.floor(Math.random() * tarotDeck.length)];
+    reversed = Math.random() < 0.33;
+  } else {
+    const daily = getDailyTarot();
+    card = daily.card;
+    reversed = daily.reversed;
+  }
+
+  const orientation = reversed ? 'Reversed' : 'Upright';
+  const meaning = reversed ? card.reversed : card.upright;
+  const orientClass = reversed ? 'tarot-reversed' : 'tarot-upright';
+  const reading = tarotReadings[card.name] || {};
+  const readingText = reversed ? reading.reversed : reading.upright;
+
+  document.getElementById('tarot-content').innerHTML = `
+    <div class="tarot-card-symbol">${card.symbol}</div>
+    <div class="tarot-card-name">${card.name}</div>
+    <div class="tarot-card-type">${card.type}</div>
+    <span class="tarot-orientation ${orientClass}">${orientation}</span>
+    <div class="tarot-card-meaning">${meaning}</div>
+    ${readingText ? `<div class="tarot-reading">${readingText}</div>` : ''}
+  `;
+}
+
+showTarot(false);
+document.getElementById('tarot-new').addEventListener('click', () => showTarot(true));
+
+// ========== POMODORO TIMER ==========
+const POMO_DURATIONS = { work: 25 * 60, short: 5 * 60, long: 15 * 60 };
+const POMO_LABELS = { work: 'Focus Time', short: 'Short Break', long: 'Long Break' };
+let pomoMode = 'work';
+let pomoSeconds = POMO_DURATIONS.work;
+let pomoInterval = null;
+let pomoRunning = false;
+let pomoCount = parseInt(localStorage.getItem('dashboard_pomo_count') || '0');
+
+function updatePomoDisplay() {
+  const mins = Math.floor(pomoSeconds / 60);
+  const secs = pomoSeconds % 60;
+  document.getElementById('pomo-time').textContent =
+    String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+  document.getElementById('pomo-label').textContent = POMO_LABELS[pomoMode];
+  document.getElementById('pomo-count').textContent =
+    pomoCount > 0 ? `${pomoCount} session${pomoCount !== 1 ? 's' : ''} completed today` : '';
+}
+
+function setPomoMode(mode) {
+  if (pomoRunning) togglePomo(); // stop if running
+  pomoMode = mode;
+  pomoSeconds = POMO_DURATIONS[mode];
+  updatePomoDisplay();
+  // Update active button
+  document.querySelectorAll('.pomo-modes button').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent.toLowerCase().includes(
+      mode === 'work' ? 'focus' : mode === 'short' ? 'short' : 'long'
+    ));
+  });
+}
+
+function togglePomo() {
+  if (pomoRunning) {
+    clearInterval(pomoInterval);
+    pomoInterval = null;
+    pomoRunning = false;
+    document.getElementById('pomo-start').textContent = 'Start';
+    document.getElementById('pomo-start').classList.remove('active');
+  } else {
+    if (pomoSeconds <= 0) pomoSeconds = POMO_DURATIONS[pomoMode];
+    pomoRunning = true;
+    document.getElementById('pomo-start').textContent = 'Pause';
+    document.getElementById('pomo-start').classList.add('active');
+    pomoInterval = setInterval(() => {
+      pomoSeconds--;
+      if (pomoSeconds <= 0) {
+        clearInterval(pomoInterval);
+        pomoInterval = null;
+        pomoRunning = false;
+        document.getElementById('pomo-start').textContent = 'Start';
+        document.getElementById('pomo-start').classList.remove('active');
+        pomoSeconds = 0;
+        updatePomoDisplay();
+        // Notify and track
+        if (pomoMode === 'work') {
+          pomoCount++;
+          localStorage.setItem('dashboard_pomo_count', pomoCount);
+        }
+        pomoTimerDone();
+        return;
+      }
+      updatePomoDisplay();
+    }, 1000);
+  }
+}
+
+function resetPomo() {
+  if (pomoRunning) togglePomo();
+  pomoSeconds = POMO_DURATIONS[pomoMode];
+  updatePomoDisplay();
+}
+
+function pomoTimerDone() {
+  updatePomoDisplay();
+  // Play a notification sound and show alert
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = 660;
+    osc.type = 'sine';
+    gain.gain.value = 0.3;
+    osc.start();
+    setTimeout(() => { osc.frequency.value = 880; }, 200);
+    setTimeout(() => { osc.frequency.value = 660; }, 400);
+    setTimeout(() => { osc.stop(); ctx.close(); }, 600);
+  } catch {}
+  // Browser notification
+  if (Notification.permission === 'granted') {
+    new Notification(pomoMode === 'work' ? 'Focus session complete!' : 'Break is over!', {
+      body: pomoMode === 'work' ? 'Time for a break.' : 'Ready to focus again?'
+    });
+  } else if (Notification.permission !== 'denied') {
+    Notification.requestPermission();
+  }
+}
+
+// Request notification permission on load
+if ('Notification' in window && Notification.permission === 'default') {
+  Notification.requestPermission();
+}
+
+// Reset daily count
+(function() {
+  const today = new Date().toDateString();
+  const savedDate = localStorage.getItem('dashboard_pomo_date');
+  if (savedDate !== today) {
+    localStorage.setItem('dashboard_pomo_date', today);
+    localStorage.setItem('dashboard_pomo_count', '0');
+    pomoCount = 0;
+  }
+})();
+
+updatePomoDisplay();
+
+// ========== GOOGLE CALENDAR (iCal / Multiple Calendars) ==========
+const GCAL_CALS_KEY = 'dashboard_gcal_calendars';
+const CAL_COLORS = ['#b76e79', '#c9888f', '#d4a0a7', '#a08878', '#7a9e7e', '#8fa5b0'];
+const HOLIDAYS_URL = 'https://calendar.google.com/calendar/ical/en.usa%23holiday%40group.v.calendar.google.com/public/basic.ics';
+const HOLIDAYS_COLOR = '#a08878';
+let calViewMode = 'today'; // 'today' or 'week'
+
+function loadCalendars() {
+  try { return JSON.parse(localStorage.getItem(GCAL_CALS_KEY)) || []; }
+  catch { return []; }
+}
+
+function saveCalendars(cals) {
+  localStorage.setItem(GCAL_CALS_KEY, JSON.stringify(cals));
+}
+
+function resetGCal() {
+  localStorage.removeItem(GCAL_CALS_KEY);
+  showGCalSetup();
+}
+
+function showGCalSetup() {
+  const el = document.getElementById('calendar-content');
+  const cals = loadCalendars();
+
+  let calListHtml = '';
+  if (cals.length > 0) {
+    calListHtml = '<div style="margin-bottom:12px;">' +
+      cals.map((c, i) => `
+        <div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+          <span style="width:10px;height:10px;border-radius:50%;background:${CAL_COLORS[i % CAL_COLORS.length]};flex-shrink:0;"></span>
+          <span style="flex:1;font-size:0.85rem;color:#3d2e2e;">${escapeHtml(c.name)}</span>
+          <button onclick="removeCalendar(${i})" style="background:none;border:none;color:#b76e79;cursor:pointer;font-size:0.9rem;">&times;</button>
+        </div>
+      `).join('') +
+      '<button onclick="fetchCalendarEvents()" style="margin-top:8px;padding:6px 16px;border-radius:8px;border:1px solid rgba(183,110,121,0.2);background:rgba(183,110,121,0.08);color:#b76e79;cursor:pointer;font-size:0.85rem;font-family:inherit;">Refresh Events</button>' +
+      '</div>';
+  }
+
+  el.innerHTML = `
+    ${calListHtml}
+    <div id="gcal-connect">
+      <p style="font-size:0.85rem;color:#b8a0a0;margin-bottom:8px;">${cals.length > 0 ? 'Add another calendar:' : 'Paste your Google Calendar <strong>Secret address in iCal format</strong> below.'}</p>
+      <input type="text" id="gcal-cal-name" placeholder="Calendar name (e.g. Work, Personal)" style="font-size:0.85rem;" />
+      <input type="text" id="gcal-ical-url" placeholder="https://calendar.google.com/calendar/ical/...basic.ics" style="font-size:0.8rem;" />
+      <button id="gcal-save">Add Calendar</button>
+      <div class="gcal-help">
+        <strong>How to get the iCal URL:</strong><br/>
+        1. Open <a href="https://calendar.google.com" target="_blank" style="color:#b76e79">Google Calendar</a> &gt; Settings<br/>
+        2. Click your calendar name on the left<br/>
+        3. Scroll to <strong>"Integrate calendar"</strong><br/>
+        4. Copy the <strong>"Secret address in iCal format"</strong> URL
+      </div>
+    </div>
+  `;
+  document.getElementById('gcal-save').addEventListener('click', () => {
+    const name = document.getElementById('gcal-cal-name').value.trim() || ('Calendar ' + (cals.length + 1));
+    const url = document.getElementById('gcal-ical-url').value.trim();
+    if (!url) { alert('Please paste the iCal URL.'); return; }
+    cals.push({ name, url });
+    saveCalendars(cals);
+    fetchCalendarEvents();
+  });
+}
+
+function removeCalendar(idx) {
+  const cals = loadCalendars();
+  cals.splice(idx, 1);
+  saveCalendars(cals);
+  if (cals.length === 0) showGCalSetup();
+  else fetchCalendarEvents();
+}
+
+function parseICS(icsText) {
+  const events = [];
+  const lines = icsText.replace(/\r\n /g, '').replace(/\r/g, '').split('\n');
+  let event = null;
+
+  for (const line of lines) {
+    if (line === 'BEGIN:VEVENT') {
+      event = {};
+    } else if (line === 'END:VEVENT' && event) {
+      events.push(event);
+      event = null;
+    } else if (event) {
+      if (line.startsWith('SUMMARY:') || line.startsWith('SUMMARY;')) {
+        event.summary = line.substring(line.indexOf(':') + 1);
+      } else if (line.startsWith('DTSTART')) {
+        event.dtstart = parseICSDate(line);
+      } else if (line.startsWith('DTEND')) {
+        event.dtend = parseICSDate(line);
+      }
+    }
+  }
+  return events;
+}
+
+function parseICSDate(line) {
+  const val = line.substring(line.indexOf(':') + 1);
+  const isDateOnly = val.length === 8;
+  if (isDateOnly) {
+    // YYYYMMDD - all day event
+    return { date: new Date(val.slice(0,4) + '-' + val.slice(4,6) + '-' + val.slice(6,8)), allDay: true };
+  }
+  // YYYYMMDDTHHMMSS or YYYYMMDDTHHMMSSZ
+  const y = val.slice(0,4), mo = val.slice(4,6), d = val.slice(6,8);
+  const h = val.slice(9,11), mi = val.slice(11,13), s = val.slice(13,15);
+  const isUTC = val.endsWith('Z');
+  let dt;
+  if (isUTC) {
+    dt = new Date(Date.UTC(+y, +mo-1, +d, +h, +mi, +s));
+  } else {
+    // Check if the line has TZID
+    dt = new Date(+y, +mo-1, +d, +h, +mi, +s);
+  }
+  return { date: dt, allDay: false };
+}
+
+function getEventsInRange(events, startDate, endDate) {
+  return events.filter(ev => {
+    if (!ev.dtstart) return false;
+    const d = ev.dtstart.date;
+    return d >= startDate && d < endDate;
+  }).sort((a, b) => {
+    if (a.dtstart.allDay && !b.dtstart.allDay) return -1;
+    if (!a.dtstart.allDay && b.dtstart.allDay) return 1;
+    return a.dtstart.date - b.dtstart.date;
+  });
+}
+
+function getTodayEvents(events) {
+  const now = new Date();
+  const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return getEventsInRange(events, startOfDay, endOfDay);
+}
+
+function getWeekEvents(events) {
+  const now = new Date();
+  const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const endOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7);
+  return getEventsInRange(events, startOfDay, endOfWeek);
+}
+
+function formatEventDate(date) {
+  const today = new Date();
+  const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+  const evDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const todayDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+  if (evDay.getTime() === todayDay.getTime()) return 'Today';
+  if (evDay.getTime() === tomorrow.getTime()) return 'Tomorrow';
+  return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+async function fetchICalFeed(icalUrl) {
+  const proxies = [
+    'https://corsproxy.io/?' + encodeURIComponent(icalUrl),
+    'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(icalUrl),
+    'https://api.allorigins.win/raw?url=' + encodeURIComponent(icalUrl),
+  ];
+  for (const proxyUrl of proxies) {
+    try {
+      const res = await fetch(proxyUrl);
+      if (res.ok) {
+        const text = await res.text();
+        if (text.includes('BEGIN:VCALENDAR')) return text;
+      }
+    } catch {}
+  }
+  return null;
+}
+
+function toggleCalView() {
+  calViewMode = calViewMode === 'today' ? 'week' : 'today';
+  fetchCalendarEvents();
+}
+
+async function fetchCalendarEvents() {
+  const cals = loadCalendars();
+  const el = document.getElementById('calendar-content');
+
+  // Always fetch holidays even if no personal calendars
+  const allFeeds = [...cals.map(c => ({ name: c.name, url: c.url, isHoliday: false }))];
+  allFeeds.push({ name: 'US Holidays', url: HOLIDAYS_URL, isHoliday: true });
+
+  el.innerHTML = '<div style="color:#b8a0a0">Loading events...</div>';
+
+  try {
+    let allEvents = [];
+    const errors = [];
+
+    const results = await Promise.all(allFeeds.map(c => fetchICalFeed(c.url)));
+
+    results.forEach((icsText, i) => {
+      if (!icsText) {
+        if (!allFeeds[i].isHoliday) errors.push(allFeeds[i].name);
+        return;
+      }
+      const events = parseICS(icsText);
+      const filtered = calViewMode === 'week' ? getWeekEvents(events) : getTodayEvents(events);
+      filtered.forEach(ev => {
+        ev.calName = allFeeds[i].name;
+        ev.calColor = allFeeds[i].isHoliday ? HOLIDAYS_COLOR : CAL_COLORS[i % CAL_COLORS.length];
+        ev.isHoliday = allFeeds[i].isHoliday;
+      });
+      allEvents = allEvents.concat(filtered);
+    });
+
+    // Sort: by date first, then all-day before timed
+    allEvents.sort((a, b) => {
+      const dayA = new Date(a.dtstart.date.getFullYear(), a.dtstart.date.getMonth(), a.dtstart.date.getDate());
+      const dayB = new Date(b.dtstart.date.getFullYear(), b.dtstart.date.getMonth(), b.dtstart.date.getDate());
+      if (dayA.getTime() !== dayB.getTime()) return dayA - dayB;
+      if (a.dtstart.allDay && !b.dtstart.allDay) return -1;
+      if (!a.dtstart.allDay && b.dtstart.allDay) return 1;
+      return a.dtstart.date - b.dtstart.date;
+    });
+
+    // View toggle
+    const viewLabel = calViewMode === 'today' ? 'Today' : 'Next 7 Days';
+    const toggleLabel = calViewMode === 'today' ? 'Show week' : 'Show today';
+    let html = '';
+
+    if (errors.length > 0) {
+      html += `<div style="color:#b76e79;font-size:0.8rem;margin-bottom:8px;">Could not load: ${errors.map(escapeHtml).join(', ')}</div>`;
+    }
+
+    if (allEvents.length === 0 && errors.length === 0) {
+      el.innerHTML = `<div class="cal-empty">No events ${calViewMode === 'today' ? 'today' : 'this week'} — enjoy the free time!</div>` +
+        `<div class="weather-location"><button onclick="toggleCalView()">${toggleLabel}</button><button onclick="showGCalSetup()">Manage calendars</button></div>`;
+      return;
+    }
+
+    if (calViewMode === 'week') {
+      // Group by day
+      let currentDay = null;
+      allEvents.forEach(ev => {
+        const dayStr = formatEventDate(ev.dtstart.date);
+        if (dayStr !== currentDay) {
+          currentDay = dayStr;
+          html += `<div style="font-size:0.7rem;font-weight:600;color:#b76e79;text-transform:uppercase;letter-spacing:1px;padding:8px 0 4px;${html ? 'border-top:1px solid rgba(190,160,140,0.08);margin-top:4px;' : ''}">${dayStr}</div>`;
+        }
+        let time = ev.dtstart.allDay ? 'All day' : ev.dtstart.date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        html += `<div class="cal-event">
+          <span style="width:8px;height:8px;border-radius:50%;background:${ev.calColor};flex-shrink:0;margin-top:6px;"></span>
+          <span class="cal-time">${time}</span>
+          <span class="cal-title">${escapeHtml(ev.summary || '(No title)')}${ev.isHoliday ? ' <span style="font-size:0.7rem;color:#b8a0a0;">— Holiday</span>' : ''}</span>
+        </div>`;
+      });
+    } else {
+      html += allEvents.map(ev => {
+        let time = ev.dtstart.allDay ? 'All day' : ev.dtstart.date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        return `<div class="cal-event">
+          <span style="width:8px;height:8px;border-radius:50%;background:${ev.calColor};flex-shrink:0;margin-top:6px;"></span>
+          <span class="cal-time">${time}</span>
+          <span class="cal-title">${escapeHtml(ev.summary || '(No title)')}${ev.isHoliday ? ' <span style="font-size:0.7rem;color:#b8a0a0;">— Holiday</span>' : ''}</span>
+        </div>`;
+      }).join('');
+    }
+
+    html += `<div class="weather-location"><span>${allEvents.length} event${allEvents.length !== 1 ? 's' : ''}</span><button onclick="toggleCalView()">${toggleLabel}</button><button onclick="showGCalSetup()">Manage</button></div>`;
+    el.innerHTML = html;
+  } catch (err) {
+    el.innerHTML = `<div style="color:#b76e79">Could not load calendar: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// Migrate old single-calendar format if present
+(function() {
+  const oldUrl = localStorage.getItem('dashboard_gcal_ical');
+  if (oldUrl && loadCalendars().length === 0) {
+    saveCalendars([{ name: 'My Calendar', url: oldUrl }]);
+    localStorage.removeItem('dashboard_gcal_ical');
+  }
+})();
+fetchCalendarEvents();
+
+// ========== TO-DO LIST ==========
+const TODO_KEY = 'dashboard_todos';
+
+function loadTodos() {
+  try { return JSON.parse(localStorage.getItem(TODO_KEY)) || []; }
+  catch { return []; }
+}
+
+function saveTodos(todos) {
+  localStorage.setItem(TODO_KEY, JSON.stringify(todos));
+}
+
+function renderTodos() {
+  const todos = loadTodos();
+  const list = document.getElementById('todo-list');
+
+  if (todos.length === 0) {
+    list.innerHTML = '<li class="todo-empty">No tasks yet. Add one above!</li>';
+    return;
+  }
+
+  list.innerHTML = todos.map((t, i) => `
+    <li class="todo-item ${t.done ? 'done' : ''}">
+      <input type="checkbox" ${t.done ? 'checked' : ''} data-idx="${i}" />
+      <span>${escapeHtml(t.text)}</span>
+      <button class="delete-btn" data-idx="${i}" title="Delete">&times;</button>
+    </li>
+  `).join('');
+
+  list.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', (e) => {
+      const idx = parseInt(e.target.dataset.idx);
+      const todos = loadTodos();
+      todos[idx].done = e.target.checked;
+      saveTodos(todos);
+      renderTodos();
+    });
+  });
+
+  list.querySelectorAll('.delete-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const idx = parseInt(e.target.dataset.idx);
+      const todos = loadTodos();
+      todos.splice(idx, 1);
+      saveTodos(todos);
+      renderTodos();
+    });
+  });
+}
+
+function addTodo() {
+  const input = document.getElementById('todo-input');
+  const text = input.value.trim();
+  if (!text) return;
+  const todos = loadTodos();
+  todos.push({ text, done: false });
+  saveTodos(todos);
+  input.value = '';
+  renderTodos();
+}
+
+document.getElementById('todo-add').addEventListener('click', addTodo);
+document.getElementById('todo-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') addTodo();
+});
+
+renderTodos();
+
+// ========== SERVICE WORKER (PWA) ==========
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
