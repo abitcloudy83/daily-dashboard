@@ -24,6 +24,7 @@
       --card-shadow-hover: 0 8px 32px rgba(160, 120, 100, 0.1), 0 0 0 1px rgba(200, 160, 140, 0.1);
       --rose-gold: #b76e79;
       --rose-gold-light: #d4a0a7;
+      --rose-gold-mid: #c9888f;
       --rose-gold-soft: rgba(183, 110, 121, 0.12);
       --rose-gold-glow: rgba(183, 110, 121, 0.06);
       --text-primary: #3d2e2e;
@@ -59,7 +60,7 @@
       font-size: 2.6rem;
       font-weight: 700;
       margin-bottom: 8px;
-      background: linear-gradient(135deg, var(--rose-gold), #c9888f, var(--rose-gold-light));
+      background: linear-gradient(135deg, var(--rose-gold), var(--rose-gold-mid), var(--rose-gold-light));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
@@ -200,7 +201,7 @@
       font-weight: 600;
       font-style: italic;
       line-height: 1.7;
-      background: linear-gradient(135deg, var(--rose-gold), #c9888f, var(--rose-gold-light));
+      background: linear-gradient(135deg, var(--rose-gold), var(--rose-gold-mid), var(--rose-gold-light));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
@@ -533,32 +534,662 @@
       body { padding: 16px; }
       h1 { font-size: 2rem; }
     }
+
+    /* ==================================================
+       NEW: Accent themes, dark mode, animations, controls
+       ================================================== */
+
+    /* --- Accent themes (swap via body[data-accent="..."]) --- */
+    body[data-accent="rose"] {
+      --rose-gold: #b76e79;
+      --rose-gold-light: #d4a0a7;
+      --rose-gold-mid: #c9888f;
+      --rose-gold-soft: rgba(183, 110, 121, 0.12);
+      --rose-gold-glow: rgba(183, 110, 121, 0.06);
+    }
+    body[data-accent="sage"] {
+      --rose-gold: #7a9e7e;
+      --rose-gold-light: #a8c4ab;
+      --rose-gold-mid: #91b595;
+      --rose-gold-soft: rgba(122, 158, 126, 0.12);
+      --rose-gold-glow: rgba(122, 158, 126, 0.06);
+    }
+    body[data-accent="ocean"] {
+      --rose-gold: #6b94b0;
+      --rose-gold-light: #9ebed0;
+      --rose-gold-mid: #85a7bf;
+      --rose-gold-soft: rgba(107, 148, 176, 0.12);
+      --rose-gold-glow: rgba(107, 148, 176, 0.06);
+    }
+    body[data-accent="lavender"] {
+      --rose-gold: #9d7aa7;
+      --rose-gold-light: #c2a8c9;
+      --rose-gold-mid: #b394bd;
+      --rose-gold-soft: rgba(157, 122, 167, 0.12);
+      --rose-gold-glow: rgba(157, 122, 167, 0.06);
+    }
+
+    /* --- Dark mode --- */
+    body.dark-mode {
+      --bg: #1a1619;
+      --bg-warm: #241e22;
+      --card-bg: #2a2328;
+      --card-border: rgba(200, 170, 150, 0.1);
+      --card-shadow: 0 2px 20px rgba(0, 0, 0, 0.35);
+      --card-shadow-hover: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(200, 170, 150, 0.12);
+      --text-primary: #f0e8e6;
+      --text-secondary: #c4a8a8;
+      --text-muted: #8a7070;
+      --text-faint: #5a4848;
+    }
+    body { transition: background-color 0.4s ease, color 0.4s ease; }
+
+    /* --- Entry animations --- */
+    @keyframes card-fade-in {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes header-fade-in {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .header { animation: header-fade-in 0.6s cubic-bezier(0.4, 0, 0.2, 1) both; }
+    .grid > .card { animation: card-fade-in 0.6s cubic-bezier(0.4, 0, 0.2, 1) both; }
+    .grid > .card:nth-child(1) { animation-delay: 0.08s; }
+    .grid > .card:nth-child(2) { animation-delay: 0.16s; }
+    .grid > .card:nth-child(3) { animation-delay: 0.24s; }
+    .grid > .card:nth-child(4) { animation-delay: 0.32s; }
+    .grid > .card:nth-child(5) { animation-delay: 0.40s; }
+    .grid > .card:nth-child(6) { animation-delay: 0.48s; }
+    .grid > .card:nth-child(7) { animation-delay: 0.56s; }
+    .grid > .card:nth-child(8) { animation-delay: 0.64s; }
+    .grid > .card:nth-child(9) { animation-delay: 0.72s; }
+    .grid > .card:nth-child(10){ animation-delay: 0.80s; }
+    @media (prefers-reduced-motion: reduce) {
+      .header, .grid > .card { animation: none; }
+      body { transition: none; }
+    }
+
+    /* --- Settings toolbar (floating, top-right) --- */
+    .settings-toolbar {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .toolbar-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--card-shadow);
+      transition: all 0.25s;
+      font-family: inherit;
+      padding: 0;
+      line-height: 1;
+    }
+    .toolbar-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--card-shadow-hover);
+      color: var(--rose-gold);
+      border-color: var(--rose-gold-light);
+    }
+    .accent-wrap { position: relative; }
+    .theme-swatches {
+      position: absolute;
+      top: 50px;
+      right: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: var(--card-shadow-hover);
+      display: none;
+      gap: 10px;
+    }
+    .theme-swatches.open { display: flex; }
+    .theme-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      padding: 0;
+    }
+    .theme-swatch:hover { transform: scale(1.12); }
+    .theme-swatch.active {
+      box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--rose-gold-soft);
+      border-color: var(--rose-gold);
+    }
+    .theme-swatch[data-theme="rose"]     { background: linear-gradient(135deg, #b76e79, #d4a0a7); }
+    .theme-swatch[data-theme="sage"]     { background: linear-gradient(135deg, #7a9e7e, #a8c4ab); }
+    .theme-swatch[data-theme="ocean"]    { background: linear-gradient(135deg, #6b94b0, #9ebed0); }
+    .theme-swatch[data-theme="lavender"] { background: linear-gradient(135deg, #9d7aa7, #c2a8c9); }
+
+    /* --- Greeting (clickable to edit name) --- */
+    h1 {
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    h1:hover { opacity: 0.88; }
+    .name-placeholder {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.34em;
+      font-weight: 400;
+      font-style: italic;
+      margin-left: 12px;
+      vertical-align: middle;
+      letter-spacing: 0.3px;
+      /* Break out of h1's gradient text fill */
+      background: none;
+      -webkit-background-clip: initial;
+      background-clip: initial;
+      -webkit-text-fill-color: var(--text-muted);
+      color: var(--text-muted);
+      opacity: 0.6;
+      transition: all 0.25s;
+    }
+    h1:hover .name-placeholder {
+      opacity: 1;
+      -webkit-text-fill-color: var(--rose-gold);
+      color: var(--rose-gold);
+    }
+    .name-inline-wrap {
+      margin-top: 14px;
+      animation: name-slide-in 0.3s ease;
+    }
+    @keyframes name-slide-in {
+      from { opacity: 0; transform: translateY(-4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .name-inline-input {
+      padding: 9px 18px;
+      border-radius: 24px;
+      border: 1.5px solid var(--rose-gold-light);
+      background: var(--card-bg);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      width: 240px;
+      text-align: center;
+      transition: box-shadow 0.2s;
+    }
+    .name-inline-input:focus { box-shadow: 0 0 0 3px var(--rose-gold-glow); }
+    .name-inline-hint {
+      margin-top: 8px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.3px;
+    }
+
+    /* --- Card header: grip + collapse chevron --- */
+    .card h2 {
+      user-select: none;
+      cursor: pointer;
+    }
+    .card-grip {
+      margin-left: auto;
+      color: var(--text-faint);
+      cursor: grab;
+      padding: 0 4px;
+      font-size: 0.95rem;
+      letter-spacing: -2px;
+      opacity: 0;
+      transition: opacity 0.2s, color 0.2s;
+      line-height: 1;
+    }
+    .card:hover .card-grip { opacity: 0.8; }
+    .card-grip:hover { color: var(--rose-gold); opacity: 1; }
+    .card-grip:active { cursor: grabbing; }
+    .card-collapse {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      transition: transform 0.3s, color 0.2s;
+      display: inline-block;
+      margin-left: 4px;
+      line-height: 1;
+    }
+    .card-collapse:hover { color: var(--rose-gold); }
+    .card.collapsed .card-collapse { transform: rotate(-90deg); }
+    .card.collapsed > *:not(h2) { display: none; }
+    .card.collapsed h2 { margin-bottom: 0; }
+
+    /* --- Drag visual feedback --- */
+    .card.dragging { opacity: 0.35; }
+    .card.drag-over {
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 2px var(--rose-gold-light), var(--card-shadow-hover);
+    }
+
+    /* --- Mobile tweaks for toolbar --- */
+    @media (max-width: 650px) {
+      .settings-toolbar { top: 12px; right: 12px; }
+      .toolbar-btn { width: 36px; height: 36px; font-size: 0.95rem; }
+    }
+
+    /* ==================================================
+       NEW CARDS: Countdown, Sky, Magic 8 Ball, Gratitude
+       ================================================== */
+
+    /* --- Countdown --- */
+    .countdown-primary {
+      text-align: center;
+      padding: 8px 0 14px;
+    }
+    .countdown-days {
+      font-size: 3.2rem;
+      font-weight: 200;
+      color: var(--text-primary);
+      letter-spacing: -2px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .countdown-unit {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-top: 6px;
+    }
+    .countdown-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-top: 10px;
+      background: linear-gradient(135deg, var(--rose-gold), var(--rose-gold-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .countdown-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .countdown-primary-delete {
+      background: none;
+      border: none;
+      color: var(--text-faint);
+      cursor: pointer;
+      font-size: 0.8rem;
+      margin-top: 6px;
+      font-family: inherit;
+      transition: color 0.2s;
+    }
+    .countdown-primary-delete:hover { color: var(--rose-gold); }
+    .countdown-list {
+      border-top: 1px solid var(--card-border);
+      padding-top: 10px;
+      margin-top: 6px;
+    }
+    .countdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 0.85rem;
+    }
+    .countdown-item-days {
+      color: var(--rose-gold);
+      font-weight: 600;
+      min-width: 40px;
+      font-variant-numeric: tabular-nums;
+    }
+    .countdown-item-name { flex: 1; color: var(--text-secondary); }
+    .countdown-delete {
+      background: none;
+      border: none;
+      color: var(--text-faint);
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 0 4px;
+      transition: color 0.2s;
+    }
+    .countdown-delete:hover { color: var(--rose-gold); }
+    .countdown-empty {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 16px 0;
+    }
+    .countdown-add {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--card-border);
+    }
+    .countdown-add input { font-size: 0.85rem; }
+
+    /* --- Sky --- */
+    .sky-moon {
+      text-align: center;
+      padding: 6px 0 10px;
+    }
+    .sky-moon-emoji {
+      font-size: 3.4rem;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .sky-moon-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--rose-gold), var(--rose-gold-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .sky-moon-illum {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      letter-spacing: 0.5px;
+    }
+    .sky-sun-row {
+      display: flex;
+      justify-content: space-around;
+      border-top: 1px solid var(--card-border);
+      padding-top: 14px;
+      margin-top: 10px;
+    }
+    .sky-sun-item { text-align: center; }
+    .sky-sun-icon { font-size: 1.3rem; margin-bottom: 4px; }
+    .sky-sun-time {
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    .sky-sun-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .sky-daylen {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .sky-loading, .sky-error {
+      text-align: center;
+      padding: 20px 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* --- Magic 8 Ball --- */
+    .magic8-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 6px 0;
+    }
+    .magic8-ball {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 32%, #4a4a4a 0%, #1a1a1a 60%, #000 100%);
+      box-shadow:
+        inset -10px -10px 30px rgba(0,0,0,0.6),
+        inset 10px 10px 20px rgba(255,255,255,0.05),
+        0 8px 22px rgba(0,0,0,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s;
+    }
+    .magic8-ball:hover { transform: scale(1.03); }
+    .magic8-ball.shaking {
+      animation: magic8-shake 0.55s cubic-bezier(0.36,0.07,0.19,0.97) both;
+    }
+    @keyframes magic8-shake {
+      10%, 90% { transform: translate3d(-1px, 0, 0) rotate(-2deg); }
+      20%, 80% { transform: translate3d(2px, 0, 0) rotate(3deg); }
+      30%, 50%, 70% { transform: translate3d(-4px, 0, 0) rotate(-4deg); }
+      40%, 60% { transform: translate3d(4px, 0, 0) rotate(4deg); }
+    }
+    .magic8-window {
+      width: 80px;
+      height: 80px;
+      background: #0a1530;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 3px 8px rgba(0,0,0,0.8);
+      overflow: hidden;
+      position: relative;
+    }
+    .magic8-triangle {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(180deg, #1b3a85, #0a1a4a);
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 3px;
+      transition: opacity 0.4s;
+    }
+    .magic8-text {
+      color: #eaf0ff;
+      font-size: 0.6rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.1;
+      padding: 0 4px;
+      transform: translateY(-16px);
+    }
+    .magic8-idle .magic8-text {
+      font-size: 1.3rem;
+      font-weight: 700;
+      font-family: 'Playfair Display', serif;
+      transform: translateY(-20px);
+    }
+    .magic8-input {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--bg-warm);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .magic8-input:focus {
+      outline: none;
+      border-color: var(--rose-gold-light);
+      box-shadow: 0 0 0 3px var(--rose-gold-glow);
+    }
+    .magic8-ask {
+      padding: 9px 22px;
+      border-radius: 10px;
+      border: 1px solid rgba(183,110,121,0.2);
+      background: var(--rose-gold-soft);
+      color: var(--rose-gold);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-family: inherit;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .magic8-ask:hover { background: rgba(183,110,121,0.18); }
+    .magic8-question-display {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      min-height: 1.1em;
+    }
+
+    /* --- Gratitude --- */
+    .gratitude-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-style: italic;
+    }
+    .gratitude-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .gratitude-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--rose-gold-soft);
+      color: var(--rose-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .gratitude-input {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--bg-warm);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .gratitude-input:focus {
+      outline: none;
+      border-color: var(--rose-gold-light);
+      box-shadow: 0 0 0 3px var(--rose-gold-glow);
+    }
+    .gratitude-input::placeholder { color: var(--text-faint); font-style: italic; }
+    .gratitude-saved {
+      font-size: 0.7rem;
+      color: var(--accent-green);
+      text-align: right;
+      min-height: 1em;
+      margin-top: 2px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .gratitude-saved.show { opacity: 1; }
+    .gratitude-history-toggle {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--card-border);
+      color: var(--rose-gold-light);
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-align: center;
+      transition: color 0.2s;
+    }
+    .gratitude-history-toggle:hover { color: var(--rose-gold); }
+    .gratitude-history { margin-top: 10px; }
+    .gratitude-past-day {
+      background: var(--bg-warm);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .gratitude-past-date {
+      font-size: 0.72rem;
+      color: var(--rose-gold);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .gratitude-past-day ul {
+      list-style: none;
+      padding: 0;
+    }
+    .gratitude-past-day li {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      padding: 2px 0;
+      line-height: 1.5;
+    }
+    .gratitude-past-day li::before {
+      content: '\2022';
+      color: var(--rose-gold-light);
+      margin-right: 8px;
+    }
   </style>
 </head>
 <body>
+<script>
+  // Anti-flicker: apply theme BEFORE first paint
+  (function() {
+    try {
+      if (localStorage.getItem('dashboard_theme_mode') === 'dark') {
+        document.body.classList.add('dark-mode');
+      }
+      var accent = localStorage.getItem('dashboard_theme_accent') || 'rose';
+      document.body.setAttribute('data-accent', accent);
+    } catch (e) {
+      document.body.setAttribute('data-accent', 'rose');
+    }
+  })();
+</script>
+
+  <div class="settings-toolbar">
+    <button class="toolbar-btn" id="theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode">&#9790;</button>
+    <div class="accent-wrap">
+      <button class="toolbar-btn" id="accent-toggle" title="Change accent color" aria-label="Change accent color">&#127912;</button>
+      <div class="theme-swatches" id="theme-swatches" role="menu">
+        <button class="theme-swatch" data-theme="rose"     title="Rose Gold" aria-label="Rose Gold theme"></button>
+        <button class="theme-swatch" data-theme="sage"     title="Sage"      aria-label="Sage theme"></button>
+        <button class="theme-swatch" data-theme="ocean"    title="Ocean"     aria-label="Ocean theme"></button>
+        <button class="theme-swatch" data-theme="lavender" title="Lavender"  aria-label="Lavender theme"></button>
+      </div>
+    </div>
+  </div>
 
   <div class="dashboard-wrapper">
     <div class="header">
-      <h1>Good Morning</h1>
+      <h1 id="greeting-text">Good Morning</h1>
       <div id="date-display"></div>
     </div>
 
     <div class="grid">
       <!-- Weather -->
-      <div class="card">
+      <div class="card" data-card-id="weather">
         <h2><span class="icon">&#9925;</span> Weather</h2>
         <div id="weather-content"></div>
       </div>
 
       <!-- Affirmation -->
-      <div class="card">
+      <div class="card" data-card-id="affirmation">
         <h2><span class="icon">&#10024;</span> Affirmation</h2>
         <div id="affirmation-text"></div>
         <button id="refresh-affirmation">New affirmation</button>
       </div>
 
       <!-- Pomodoro -->
-      <div class="card">
+      <div class="card" data-card-id="pomodoro">
         <h2><span class="icon">&#9202;</span> Pomodoro</h2>
         <div class="pomo-timer">
           <div class="pomo-modes">
@@ -577,14 +1208,14 @@
       </div>
 
       <!-- Tarot -->
-      <div class="card">
+      <div class="card" data-card-id="tarot">
         <h2><span class="icon">&#127183;</span> Daily Tarot</h2>
         <div class="tarot-card" id="tarot-content"></div>
         <button id="tarot-new">Draw new card</button>
       </div>
 
       <!-- Calendar -->
-      <div class="card">
+      <div class="card" data-card-id="calendar">
         <h2 style="display:flex;justify-content:space-between;align-items:center;">
           <span><span class="icon">&#128197;</span> Calendar</span>
           <button id="gcal-reset-btn" onclick="resetGCal()" style="background:rgba(183,110,121,0.08);border:1px solid rgba(183,110,121,0.15);color:#b76e79;padding:4px 12px;border-radius:8px;cursor:pointer;font-size:0.7rem;font-family:inherit;text-transform:uppercase;letter-spacing:0.5px;">Reset</button>
@@ -593,13 +1224,37 @@
       </div>
 
       <!-- To Do -->
-      <div class="card">
+      <div class="card" data-card-id="todo">
         <h2><span class="icon">&#9745;</span> To-Do List</h2>
         <div class="todo-input-row">
           <input type="text" id="todo-input" placeholder="Add a task..." />
           <button id="todo-add">Add</button>
         </div>
         <ul class="todo-list" id="todo-list"></ul>
+      </div>
+
+      <!-- Countdown -->
+      <div class="card" data-card-id="countdown">
+        <h2><span class="icon">&#8987;</span> Countdown</h2>
+        <div id="countdown-content"></div>
+      </div>
+
+      <!-- Sunset + Moon Phase -->
+      <div class="card" data-card-id="skywatch">
+        <h2><span class="icon">&#127769;</span> Sky</h2>
+        <div id="skywatch-content"></div>
+      </div>
+
+      <!-- Magic 8 Ball -->
+      <div class="card" data-card-id="magic8">
+        <h2><span class="icon">&#127921;</span> Magic 8 Ball</h2>
+        <div id="magic8-content"></div>
+      </div>
+
+      <!-- Gratitude Journal -->
+      <div class="card" data-card-id="gratitude">
+        <h2><span class="icon">&#128156;</span> Gratitude</h2>
+        <div id="gratitude-content"></div>
       </div>
     </div>
   </div>
@@ -1408,6 +2063,598 @@ renderTodos();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
+
+// ========== SHARED HELPERS ==========
+function escHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ========== COUNTDOWN ==========
+(function() {
+  const KEY = 'dashboard_countdowns';
+  const el = document.getElementById('countdown-content');
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
+  function save(list) { localStorage.setItem(KEY, JSON.stringify(list)); }
+
+  function fmtDate(iso) {
+    const d = new Date(iso + 'T00:00:00');
+    return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function render() {
+    const list = load();
+    const now = Date.now();
+    const withDiff = list.map(e => {
+      const target = new Date(e.date + 'T00:00:00').getTime();
+      return { ...e, diff: target - now };
+    });
+    const upcoming = withDiff.filter(e => e.diff > -86400000).sort((a,b) => a.diff - b.diff);
+
+    let html = '';
+    if (upcoming.length === 0) {
+      html += `<div class="countdown-empty">No upcoming events yet.<br/>Add one below to start counting.</div>`;
+    } else {
+      const next = upcoming[0];
+      const totalDays = Math.ceil(next.diff / 86400000);
+      const isToday = totalDays === 0;
+      const isPast  = totalDays < 0;
+      const label = isToday ? 'TODAY!' : (isPast ? 'passed' : (Math.abs(totalDays) === 1 ? 'day' : 'days'));
+      const num   = isToday ? '\u2728' : Math.abs(totalDays);
+      html += `
+        <div class="countdown-primary">
+          <div class="countdown-days">${num}</div>
+          <div class="countdown-unit">${label}</div>
+          <div class="countdown-name">${escHtml(next.name)}</div>
+          <div class="countdown-date">${fmtDate(next.date)}</div>
+          <button class="countdown-primary-delete" data-id="${escHtml(next.id)}">Remove</button>
+        </div>
+      `;
+      const others = upcoming.slice(1);
+      if (others.length > 0) {
+        html += `<div class="countdown-list">`;
+        others.forEach(e => {
+          const d = Math.ceil(e.diff / 86400000);
+          html += `
+            <div class="countdown-item">
+              <span class="countdown-item-days">${d}d</span>
+              <span class="countdown-item-name">${escHtml(e.name)}</span>
+              <button class="countdown-delete" data-id="${escHtml(e.id)}" title="Remove">&times;</button>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+    }
+    const todayIso = new Date().toISOString().slice(0,10);
+    html += `
+      <div class="countdown-add">
+        <input type="text" class="form-input" id="countdown-name-input" placeholder="Event name (e.g. Trip to Chicago)" />
+        <input type="date" class="form-input" id="countdown-date-input" min="${todayIso}" />
+        <button class="btn btn-primary" id="countdown-add-btn">Add event</button>
+      </div>
+    `;
+    el.innerHTML = html;
+
+    document.getElementById('countdown-add-btn').addEventListener('click', addEvent);
+    document.getElementById('countdown-name-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addEvent();
+    });
+    el.querySelectorAll('.countdown-delete, .countdown-primary-delete').forEach(btn => {
+      btn.addEventListener('click', () => remove(btn.dataset.id));
+    });
+  }
+
+  function addEvent() {
+    const name = document.getElementById('countdown-name-input').value.trim();
+    const date = document.getElementById('countdown-date-input').value;
+    if (!name || !date) { alert('Please enter both a name and a date.'); return; }
+    const list = load();
+    list.push({ id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2,7), name, date });
+    save(list);
+    render();
+  }
+
+  function remove(id) {
+    save(load().filter(e => e.id !== id));
+    render();
+  }
+
+  render();
+  // Re-render every hour so counts stay current
+  setInterval(render, 3600000);
+})();
+
+// ========== SKY (Sunrise/Sunset + Moon Phase) ==========
+(function() {
+  const el = document.getElementById('skywatch-content');
+  const LAT = 43.0389;  // Milwaukee, WI
+  const LON = -87.9065;
+
+  const moonPhases = [
+    { emoji: '\uD83C\uDF11', name: 'New Moon' },
+    { emoji: '\uD83C\uDF12', name: 'Waxing Crescent' },
+    { emoji: '\uD83C\uDF13', name: 'First Quarter' },
+    { emoji: '\uD83C\uDF14', name: 'Waxing Gibbous' },
+    { emoji: '\uD83C\uDF15', name: 'Full Moon' },
+    { emoji: '\uD83C\uDF16', name: 'Waning Gibbous' },
+    { emoji: '\uD83C\uDF17', name: 'Last Quarter' },
+    { emoji: '\uD83C\uDF18', name: 'Waning Crescent' }
+  ];
+
+  function moonPhase(date) {
+    // Reference new moon: Jan 6, 2000 18:14 UTC
+    const ref = Date.UTC(2000, 0, 6, 18, 14);
+    const synodic = 29.53058867;
+    const days = (date.getTime() - ref) / 86400000;
+    let frac = (days / synodic) % 1;
+    if (frac < 0) frac += 1;
+    // Illumination (0 = new, 1 = full)
+    const illum = (1 - Math.cos(2 * Math.PI * frac)) / 2;
+    // Pick phase (8 buckets)
+    const idx = Math.round(frac * 8) % 8;
+    return { ...moonPhases[idx], illum: Math.round(illum * 100), frac };
+  }
+
+  function fmtTime(isoUtc) {
+    const d = new Date(isoUtc);
+    return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  }
+  function fmtDuration(secs) {
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
+    return `${h}h ${m}m`;
+  }
+
+  async function render() {
+    el.innerHTML = '<div class="sky-loading">Loading sky data...</div>';
+    const mp = moonPhase(new Date());
+    let sunHtml = '';
+    try {
+      const res = await fetch(`https://api.sunrise-sunset.org/json?lat=${LAT}&lng=${LON}&formatted=0`);
+      const data = await res.json();
+      if (data.status === 'OK') {
+        const r = data.results;
+        sunHtml = `
+          <div class="sky-sun-row">
+            <div class="sky-sun-item">
+              <div class="sky-sun-icon">&#127774;</div>
+              <div class="sky-sun-time">${fmtTime(r.sunrise)}</div>
+              <div class="sky-sun-label">Sunrise</div>
+            </div>
+            <div class="sky-sun-item">
+              <div class="sky-sun-icon">&#127751;</div>
+              <div class="sky-sun-time">${fmtTime(r.sunset)}</div>
+              <div class="sky-sun-label">Sunset</div>
+            </div>
+          </div>
+          <div class="sky-daylen">Daylight: ${fmtDuration(r.day_length)} &middot; Milwaukee, WI</div>
+        `;
+      } else {
+        sunHtml = `<div class="sky-error">Couldn't load sunrise/sunset.</div>`;
+      }
+    } catch (err) {
+      sunHtml = `<div class="sky-error">Couldn't reach sunrise API.</div>`;
+    }
+    el.innerHTML = `
+      <div class="sky-moon">
+        <div class="sky-moon-emoji">${mp.emoji}</div>
+        <div class="sky-moon-name">${mp.name}</div>
+        <div class="sky-moon-illum">${mp.illum}% illuminated</div>
+      </div>
+      ${sunHtml}
+    `;
+  }
+
+  render();
+})();
+
+// ========== MAGIC 8 BALL ==========
+(function() {
+  const el = document.getElementById('magic8-content');
+  const answers = [
+    'It is certain.',
+    'It is decidedly so.',
+    'Without a doubt.',
+    'Yes \u2014 definitely.',
+    'You may rely on it.',
+    'As I see it, yes.',
+    'Most likely.',
+    'Outlook good.',
+    'Yes.',
+    'Signs point to yes.',
+    'Reply hazy, try again.',
+    'Ask again later.',
+    'Better not tell you now.',
+    'Cannot predict now.',
+    'Concentrate and ask again.',
+    'Don\u2019t count on it.',
+    'My reply is no.',
+    'My sources say no.',
+    'Outlook not so good.',
+    'Very doubtful.'
+  ];
+
+  function renderLayout() {
+    el.innerHTML = `
+      <div class="magic8-wrap">
+        <div class="magic8-ball magic8-idle" id="magic8-ball" role="button" tabindex="0" aria-label="Shake the Magic 8 Ball">
+          <div class="magic8-window">
+            <div class="magic8-triangle" id="magic8-triangle">
+              <div class="magic8-text" id="magic8-text">8</div>
+            </div>
+          </div>
+        </div>
+        <div class="magic8-question-display" id="magic8-q"></div>
+        <input type="text" class="magic8-input" id="magic8-input" placeholder="Ask a question (optional)..." />
+        <button class="magic8-ask" id="magic8-ask">Shake the ball</button>
+      </div>
+    `;
+    const ball    = document.getElementById('magic8-ball');
+    const askBtn  = document.getElementById('magic8-ask');
+    const input   = document.getElementById('magic8-input');
+    const txt     = document.getElementById('magic8-text');
+    const qEl     = document.getElementById('magic8-q');
+    const triangle = document.getElementById('magic8-triangle');
+
+    function ask() {
+      if (ball.classList.contains('shaking')) return;
+      const q = input.value.trim();
+      qEl.textContent = q ? '\u201C' + q + '\u201D' : '';
+      ball.classList.remove('magic8-idle');
+      ball.classList.add('shaking');
+      triangle.style.opacity = '0';
+      setTimeout(() => {
+        const a = answers[Math.floor(Math.random() * answers.length)];
+        txt.textContent = a;
+        triangle.style.opacity = '1';
+      }, 400);
+      setTimeout(() => {
+        ball.classList.remove('shaking');
+      }, 600);
+    }
+
+    askBtn.addEventListener('click', ask);
+    ball.addEventListener('click', ask);
+    ball.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ask(); }
+    });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') ask(); });
+  }
+
+  renderLayout();
+})();
+
+// ========== GRATITUDE JOURNAL ==========
+(function() {
+  const KEY = 'dashboard_gratitude';
+  const el = document.getElementById('gratitude-content');
+
+  function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
+  function save(obj) { localStorage.setItem(KEY, JSON.stringify(obj)); }
+
+  function friendlyDate(key) {
+    const d = new Date(key + 'T00:00:00');
+    const today = new Date(); today.setHours(0,0,0,0);
+    const diff = Math.round((today - d) / 86400000);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Yesterday';
+    if (diff < 7)   return d.toLocaleDateString('en-US', { weekday: 'long' });
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function render() {
+    const all = load();
+    const today = all[todayKey()] || ['', '', ''];
+
+    let rows = '';
+    for (let i = 0; i < 3; i++) {
+      rows += `
+        <div class="gratitude-row">
+          <span class="gratitude-num">${i+1}</span>
+          <input type="text" class="gratitude-input" data-index="${i}"
+                 placeholder="Something you're grateful for..."
+                 value="${escHtml(today[i] || '')}" />
+        </div>
+      `;
+    }
+
+    const pastKeys = Object.keys(all)
+      .filter(k => k !== todayKey() && Array.isArray(all[k]) && all[k].some(e => e && e.trim()))
+      .sort().reverse().slice(0, 7);
+
+    let history = '';
+    if (pastKeys.length > 0) {
+      history = `
+        <div class="gratitude-history-toggle" id="gratitude-toggle">Show past entries (${pastKeys.length})</div>
+        <div class="gratitude-history" id="gratitude-history" style="display:none;">
+          ${pastKeys.map(k => `
+            <div class="gratitude-past-day">
+              <div class="gratitude-past-date">${friendlyDate(k)}</div>
+              <ul>
+                ${all[k].filter(e => e && e.trim()).map(e => `<li>${escHtml(e)}</li>`).join('')}
+              </ul>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    el.innerHTML = `
+      <div class="gratitude-subtitle">3 things today...</div>
+      ${rows}
+      <div class="gratitude-saved" id="gratitude-saved">Saved \u2713</div>
+      ${history}
+    `;
+
+    const savedEl = document.getElementById('gratitude-saved');
+    let savedTimer = null;
+
+    el.querySelectorAll('.gratitude-input').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const all = load();
+        const day = all[todayKey()] || ['', '', ''];
+        day[parseInt(inp.dataset.index, 10)] = inp.value;
+        all[todayKey()] = day;
+        save(all);
+        if (savedTimer) clearTimeout(savedTimer);
+        savedEl.classList.add('show');
+        savedTimer = setTimeout(() => savedEl.classList.remove('show'), 1200);
+      });
+    });
+
+    const toggle = document.getElementById('gratitude-toggle');
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        const h = document.getElementById('gratitude-history');
+        const open = h.style.display !== 'none';
+        h.style.display = open ? 'none' : 'block';
+        toggle.textContent = open
+          ? `Show past entries (${pastKeys.length})`
+          : 'Hide past entries';
+      });
+    }
+  }
+
+  render();
+})();
+
+// ========== THEME (dark mode + accent) ==========
+(function() {
+  const BODY = document.body;
+  const MODE_KEY = 'dashboard_theme_mode';
+  const ACCENT_KEY = 'dashboard_theme_accent';
+
+  // Ensure attrs exist (anti-flicker script should already have set these)
+  if (!BODY.getAttribute('data-accent')) {
+    BODY.setAttribute('data-accent', localStorage.getItem(ACCENT_KEY) || 'rose');
+  }
+
+  const themeToggle = document.getElementById('theme-toggle');
+  const accentToggle = document.getElementById('accent-toggle');
+  const swatches = document.getElementById('theme-swatches');
+
+  function updateModeIcon() {
+    const dark = BODY.classList.contains('dark-mode');
+    // Sun when dark (click to go light), moon when light (click to go dark)
+    themeToggle.innerHTML = dark ? '&#9728;' : '&#9790;';
+    themeToggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  }
+  updateModeIcon();
+
+  themeToggle.addEventListener('click', () => {
+    BODY.classList.toggle('dark-mode');
+    localStorage.setItem(MODE_KEY, BODY.classList.contains('dark-mode') ? 'dark' : 'light');
+    updateModeIcon();
+  });
+
+  function markActiveSwatch() {
+    const current = BODY.getAttribute('data-accent');
+    swatches.querySelectorAll('.theme-swatch').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.theme === current);
+    });
+  }
+  markActiveSwatch();
+
+  accentToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    swatches.classList.toggle('open');
+  });
+  document.addEventListener('click', (e) => {
+    if (!swatches.contains(e.target) && e.target !== accentToggle) {
+      swatches.classList.remove('open');
+    }
+  });
+  swatches.querySelectorAll('.theme-swatch').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const theme = btn.dataset.theme;
+      BODY.setAttribute('data-accent', theme);
+      localStorage.setItem(ACCENT_KEY, theme);
+      markActiveSwatch();
+    });
+  });
+})();
+
+// ========== NAME PERSONALIZATION (click greeting to edit) ==========
+(function() {
+  const NAME_KEY = 'dashboard_user_name';
+  const h1 = document.getElementById('greeting-text');
+  const header = document.querySelector('.header');
+  if (!h1 || !header) return;
+
+  function baseGreeting() {
+    const hour = new Date().getHours();
+    if (hour >= 12 && hour < 17) return 'Good Afternoon';
+    if (hour >= 17) return 'Good Evening';
+    return 'Good Morning';
+  }
+
+  function renderGreeting() {
+    const name = localStorage.getItem(NAME_KEY);
+    h1.innerHTML = '';
+    h1.appendChild(document.createTextNode(baseGreeting()));
+    if (name) {
+      h1.appendChild(document.createTextNode(', ' + name));
+    } else {
+      const hint = document.createElement('span');
+      hint.className = 'name-placeholder';
+      hint.textContent = 'click to add your name';
+      h1.appendChild(hint);
+    }
+  }
+
+  h1.title = 'Click to edit your name';
+
+  function openEditor() {
+    // Toggle off if already open
+    const existing = header.querySelector('.name-inline-wrap');
+    if (existing) { existing.remove(); return; }
+
+    const wrap = document.createElement('div');
+    wrap.className = 'name-inline-wrap';
+    wrap.innerHTML = `
+      <input type="text" class="name-inline-input" placeholder="Your name" maxlength="40" autocomplete="off" />
+      <div class="name-inline-hint">Press Enter to save &middot; Esc to cancel</div>
+    `;
+    header.appendChild(wrap);
+
+    const input = wrap.querySelector('input');
+    input.value = localStorage.getItem(NAME_KEY) || '';
+    input.focus();
+    input.select();
+
+    function save() {
+      const trimmed = input.value.trim();
+      if (trimmed) localStorage.setItem(NAME_KEY, trimmed);
+      else         localStorage.removeItem(NAME_KEY);
+      wrap.remove();
+      renderGreeting();
+    }
+    function cancel() { wrap.remove(); }
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter')  { e.preventDefault(); save(); }
+      if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+    });
+    input.addEventListener('blur', () => {
+      // Small delay so clicks elsewhere can land first
+      setTimeout(() => {
+        if (document.body.contains(wrap) && document.activeElement !== input) save();
+      }, 120);
+    });
+  }
+
+  h1.addEventListener('click', openEditor);
+  renderGreeting();
+})();
+
+// ========== CARD REORDER + COLLAPSE ==========
+(function() {
+  const ORDER_KEY = 'dashboard_card_order';
+  const COLLAPSE_KEY = 'dashboard_collapsed_cards';
+  const grid = document.querySelector('.grid');
+  if (!grid) return;
+
+  // Restore saved order
+  try {
+    const saved = JSON.parse(localStorage.getItem(ORDER_KEY));
+    if (Array.isArray(saved)) {
+      saved.forEach(id => {
+        const c = grid.querySelector(`[data-card-id="${id}"]`);
+        if (c) grid.appendChild(c);
+      });
+    }
+  } catch (_) {}
+
+  function saveOrder() {
+    const ids = Array.from(grid.querySelectorAll('.card[data-card-id]'))
+      .map(c => c.dataset.cardId);
+    localStorage.setItem(ORDER_KEY, JSON.stringify(ids));
+  }
+
+  // Restore collapsed state
+  let collapsed = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(COLLAPSE_KEY));
+    if (Array.isArray(saved)) collapsed = saved;
+  } catch (_) {}
+
+  function saveCollapsed() {
+    const ids = Array.from(grid.querySelectorAll('.card.collapsed[data-card-id]'))
+      .map(c => c.dataset.cardId);
+    localStorage.setItem(COLLAPSE_KEY, JSON.stringify(ids));
+  }
+
+  const cards = Array.from(grid.querySelectorAll('.card[data-card-id]'));
+  cards.forEach(card => {
+    if (collapsed.includes(card.dataset.cardId)) card.classList.add('collapsed');
+
+    const h2 = card.querySelector('h2');
+    if (!h2) return;
+
+    // Normalize any inline justify-content (e.g., calendar) so grip pushes right correctly
+    h2.style.justifyContent = '';
+
+    const grip = document.createElement('span');
+    grip.className = 'card-grip';
+    grip.draggable = true;
+    grip.innerHTML = '&#8942;&#8942;';
+    grip.title = 'Drag to reorder';
+    grip.setAttribute('aria-label', 'Drag to reorder');
+
+    const chevron = document.createElement('span');
+    chevron.className = 'card-collapse';
+    chevron.innerHTML = '&#9662;';
+    chevron.title = 'Collapse / expand';
+    chevron.setAttribute('aria-label', 'Collapse or expand');
+
+    h2.appendChild(grip);
+    h2.appendChild(chevron);
+
+    // Collapse/expand on header click (ignore clicks on buttons, links, the grip)
+    h2.addEventListener('click', (e) => {
+      if (e.target.closest('button, a, .card-grip')) return;
+      card.classList.toggle('collapsed');
+      saveCollapsed();
+    });
+
+    // Drag & drop — grip starts drag, whole card gets moved
+    grip.addEventListener('dragstart', (e) => {
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', card.dataset.cardId);
+      card.classList.add('dragging');
+      try { e.dataTransfer.setDragImage(card, 20, 20); } catch (_) {}
+    });
+    grip.addEventListener('dragend', () => card.classList.remove('dragging'));
+
+    card.addEventListener('dragover', (e) => {
+      if (!grid.querySelector('.dragging')) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      card.classList.add('drag-over');
+    });
+    card.addEventListener('dragleave', () => card.classList.remove('drag-over'));
+    card.addEventListener('drop', (e) => {
+      e.preventDefault();
+      card.classList.remove('drag-over');
+      const draggedId = e.dataTransfer.getData('text/plain');
+      if (!draggedId) return;
+      const dragged = grid.querySelector(`[data-card-id="${draggedId}"]`);
+      if (!dragged || dragged === card) return;
+      const kids = Array.from(grid.children);
+      const from = kids.indexOf(dragged);
+      const to = kids.indexOf(card);
+      if (from < to) grid.insertBefore(dragged, card.nextSibling);
+      else           grid.insertBefore(dragged, card);
+      saveOrder();
+    });
+  });
+})();
 </script>
 </body>
 </html>
